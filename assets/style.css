@@ -550,6 +550,9 @@ main{overflow-x:hidden}
 /* Mobile chat launcher: icon-only so it does not cover hero CTAs */
 @media(max-width:37.5em){
   .hero.hero-slider .container{padding-bottom:calc(6rem + var(--sab,0px))}
+  .hero.hero-slider .ctas{width:min(20rem,calc(100% - 3.75rem));margin-right:3.75rem;margin-left:0}
+  .ask-human{bottom:calc(1.25rem + var(--sab,0px))}
+  body:has(.sticky-cta.on) .ask-human{bottom:calc(5.75rem + var(--sab,0px))}
   .ask-human-btn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;justify-content:center}
   .ask-human-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
   .ask-human-btn::before{content:"";width:20px;height:20px;background:currentColor;display:block;
