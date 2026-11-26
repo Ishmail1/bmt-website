@@ -539,6 +539,14 @@ form [aria-invalid=true]:focus{outline-color:#B42318}
   .menu a{letter-spacing:.05em;font-size:0.8125rem}
 }
 
+/* Overflow safety for long CB placeholders, logo marquee and nested SLA grids */
+.cb-ph{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.sla .fig{overflow-wrap:anywhere;word-break:break-word;font-size:clamp(1.25rem,3.2vw,3rem)}
+.contact-grid .sla-grid{grid-template-columns:1fr}
+@media(max-width:60em){.sla-grid{grid-template-columns:1fr}}
+.carousel{overflow:hidden;max-width:100%}
+main{overflow-x:hidden}
+
 /* iOS Safari (preview): safe-area for notch/home indicator, 44px tap targets,
    and a no-JS / inner-page header fallback so the white logo never sits on white. */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
@@ -594,7 +602,7 @@ h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700;line-height:1.08}
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
 
 /* Logo marquee */
-.logo-marquee{overflow:hidden;margin-top:2rem}
+.logo-marquee{overflow:hidden;margin-top:2rem;max-width:100%;width:100%;position:relative}
 .logo-track{display:flex;align-items:center;gap:3.5rem;width:max-content;animation:logo-marquee 40s linear infinite}
 .logo-marquee:hover .logo-track,.logo-marquee:focus-within .logo-track{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.logo-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}}
