@@ -528,3 +528,25 @@ form [aria-invalid=true]:focus{outline-color:#B42318}
 .form-err{color:#B42318;font-weight:600}
 .form-ok{color:var(--ink);font-weight:600}
 #contact-form button[disabled]{opacity:.6;cursor:not-allowed;transform:none}
+
+/* iOS Safari (preview): safe-area for notch/home indicator, 44px tap targets,
+   and a no-JS / inner-page header fallback so the white logo never sits on white. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+.site-header{padding-top:var(--sat);min-height:calc(var(--hh) + var(--sat))}
+.hero{padding-top:calc(var(--hh) + var(--sat))}
+.page-hero,.proj-hero{padding-top:calc(var(--hh) + var(--sat) + 1.5rem)}
+.legal h2[id]{scroll-margin-top:calc(var(--hh) + var(--sat) + 1rem)}
+@media(max-width:60em){
+  .menu{padding-top:calc(var(--hh) + var(--sat) + 1.5rem)}
+  .brand{min-height:44px}
+  .brand img{height:44px}
+}
+body:not(:has(.hero)) .site-header,
+.no-js .site-header{/* keep the bar readable on inner pages if JS has not run yet */}
+body:not(:has(.hero)) .site-header::before,
+.no-js .site-header::before{opacity:1}
+.scroll-down{box-sizing:content-box;padding:0.625rem;margin-left:auto;margin-right:auto}
+.link,.svc-link,.crumbs a,.cc .link,.form-note .link{display:inline-flex;align-items:center;min-height:44px}
+.site-footer a,.site-footer .cookie-settings{display:inline-flex;align-items:center;min-height:44px}
+.socials a{width:44px;height:44px}
+.facts a.svc-link{min-height:44px}

@@ -53,14 +53,28 @@ GA_SCRIPT_RE = re.compile(
 
 ROBOTS_META = '<meta name="robots" content="noindex, nofollow, noarchive">'
 
-# Root-relative path after a starting delimiter, but not //protocol-relative.
-# Covers href="/x", src="/x", srcset="/x 1x, /y 2x", url(/x), url('/x'),
-# content="/x", location.replace("/x"), http-equiv refresh url=/x
-# Destination already-prefixed paths are left alone by the caller passing base.
-PATH_RE = re.compile(
-    r'(?P<prefix>["\'=]|\,\s|\()(?P<path>/(?!/))'
+# Prefix root-relative URLs in HTML (href/src/srcset/url=) only.
+# Do NOT treat "=", "(" or a lone quote-slash as a URL start: that corrupts
+# JavaScript regex literals such as if(/^.../) and CSS data-URI paths such as
+# d='M6 12l4 4 8-8'/%3E.
+HTML_PATH_RE = re.compile(
+    r"""(?P<prefix>
+            (?:href|srcset|imagesrcset|src|action|poster|cite|formaction|data-full|data-srcset|data-src)\s*=\s*["']
+          | (?:content)\s*=\s*["']
+          | (?:url\s*=\s*)
+          | (?:location\.replace\(\s*["'])
+          | (?:,\s*)
+        )
+        (?P<path>/(?!/))
+    """,
+    re.VERBOSE | re.IGNORECASE,
 )
-
+# In CSS, only rewrite url(/...) forms, never other slashes in data URIs or calc().
+CSS_PATH_RE = re.compile(
+    r"""(?P<prefix>url\(\s*["']?)(?P<path>/(?!/))""",
+    re.IGNORECASE,
+)
+ASSET_VER_RE = re.compile(r"(\?v=)live9\b")
 
 
 def should_skip(path: Path, source_root: Path) -> bool:
@@ -108,22 +122,25 @@ def strip_ga(html: str) -> str:
     return html
 
 
-def prefix_root_paths(text: str, base: str) -> str:
+def _prefix_with(regex: re.Pattern, text: str, base: str) -> str:
     """Prefix root-relative paths with `base` (e.g. /repo). `base` has no trailing slash."""
 
     def repl(m: re.Match) -> str:
         path_start = m.group("path")  # always "/"
-        # Look at the remainder after this match start to see the full path.
-        # We only consumed the leading slash; that's enough: base + "/" + rest
-        # becomes base + rest-with-slash, i.e. /repo/ + ...
-        # Avoid double-prefixing.
         after = m.string[m.end() :]
         if after.startswith(base.lstrip("/") + "/") or after.startswith(base.lstrip("/") + '"') or after.startswith(base.lstrip("/") + "'"):
-            # Already prefixed: "/repo/..." where we just matched the first slash.
             return m.group("prefix") + path_start
         return m.group("prefix") + base + path_start
 
-    return PATH_RE.sub(repl, text)
+    return regex.sub(repl, text)
+
+
+def prefix_html_paths(text: str, base: str) -> str:
+    return _prefix_with(HTML_PATH_RE, text, base)
+
+
+def prefix_css_paths(text: str, base: str) -> str:
+    return _prefix_with(CSS_PATH_RE, text, base)
 
 
 def rewrite_html(html: str, origin: str, base: str) -> str:
@@ -131,7 +148,9 @@ def rewrite_html(html: str, origin: str, base: str) -> str:
         html = html.replace(live, origin)
     html = strip_ga(html)
     html = insert_robots_meta(html)
-    html = prefix_root_paths(html, base)
+    html = prefix_html_paths(html, base)
+    # Bust caches so preview CSS/JS changes show immediately on GitHub Pages.
+    html = ASSET_VER_RE.sub(r"\1preview-ios1", html)
     return html
 
 
@@ -192,18 +211,21 @@ def process_dest(dest: Path, origin: str, base: str) -> None:
         original = text
         if path.suffix.lower() in {".html", ".htm"}:
             text = rewrite_html(text, origin, base)
-        else:
+        elif path.suffix.lower() == ".css":
             for live in LIVE_ORIGINS:
                 text = text.replace(live, origin)
-            # CSS/JS may still contain root-relative URLs.
-            if path.suffix.lower() in {".js", ".css", ".svg", ".xml", ".txt"}:
-                text = prefix_root_paths(text, base)
+            text = prefix_css_paths(text, base)
+        elif path.suffix.lower() in {".js", ".svg", ".xml", ".txt"}:
+            # JS must not be path-prefixed: regex literals like if (/^x/) would break.
+            # This site's JS has no root-relative asset URLs anyway.
+            for live in LIVE_ORIGINS:
+                text = text.replace(live, origin)
         if text != original:
             path.write_text(text, encoding="utf-8", errors="surrogateescape")
     write_preview_aux(dest, origin, base)
 
 
-def check_output(dest: Path) -> list[str]:
+def check_output(dest: Path, base: str = '') -> list[str]:
     problems = []
     robots = (dest / "robots.txt").read_text(encoding="utf-8")
     if "Disallow: /" not in robots or "Sitemap:" in robots:
@@ -240,6 +262,14 @@ def check_output(dest: Path) -> list[str]:
         problems.append("index.html missing")
     if not (dest / "assets" / "style.css").exists():
         problems.append("assets/style.css missing")
+    # Guards must never rewrite JS regex literals or CSS data-URI path commands.
+    token = base.strip("/")
+    js = dest / "assets" / "site.js"
+    if js.exists() and token in js.read_text(encoding="utf-8", errors="replace"):
+        problems.append("preview base path leaked into site.js (regex/path corruption)")
+    css = dest / "assets" / "style.css"
+    if css.exists() and token in css.read_text(encoding="utf-8", errors="replace"):
+        problems.append("preview base path leaked into style.css (data-URI or similar corruption)")
     return problems
 
 
@@ -273,7 +303,7 @@ def main() -> int:
     # origin should match host+base; warn but allow other hosts for future Vercel use.
     copy_tree(source, dest)
     process_dest(dest, origin, base)
-    problems = check_output(dest)
+    problems = check_output(dest, base)
     if problems:
         print("preview build checks failed:", file=sys.stderr)
         for item in problems:
