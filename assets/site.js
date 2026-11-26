@@ -146,3 +146,46 @@
     });
   }
 })();
+
+(function(){
+  var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root=document.querySelector('.hero-slider');
+  if(root){
+    var slides=[].slice.call(root.querySelectorAll('.hero-slide'));
+    var dots=[].slice.call(root.querySelectorAll('.hero-dot'));
+    var i=Math.max(0,slides.findIndex(function(s){return s.classList.contains('is-on')}));
+    var t=null;
+    function go(n){
+      if(!slides.length) return;
+      slides[i].classList.remove('is-on');
+      if(dots[i]){dots[i].setAttribute('aria-current','false');}
+      i=(n+slides.length)%slides.length;
+      slides[i].classList.add('is-on');
+      if(dots[i]){dots[i].setAttribute('aria-current','true');}
+    }
+    function start(){ if(reduce||slides.length<2) return; stop(); t=setInterval(function(){go(i+1)},6000); }
+    function stop(){ if(t){clearInterval(t); t=null;} }
+    dots.forEach(function(d,idx){ d.addEventListener('click',function(){ stop(); go(idx); start(); }); });
+    var prev=root.querySelector('[data-hero-prev]'), next=root.querySelector('[data-hero-next]');
+    prev&&prev.addEventListener('click',function(){ stop(); go(i-1); start(); });
+    next&&next.addEventListener('click',function(){ stop(); go(i+1); start(); });
+    root.addEventListener('mouseenter',stop);
+    root.addEventListener('mouseleave',start);
+    root.addEventListener('focusin',stop);
+    root.addEventListener('focusout',function(e){ if(!root.contains(e.relatedTarget)) start(); });
+    start();
+  }
+  var ask=document.querySelector('.ask-human');
+  if(ask){
+    var btn=ask.querySelector('.ask-human-btn');
+    var panel=ask.querySelector('.ask-human-panel');
+    function setOpen(o){
+      if(!panel||!btn) return;
+      panel.hidden=!o;
+      btn.setAttribute('aria-expanded',o?'true':'false');
+    }
+    btn&&btn.addEventListener('click',function(){ setOpen(panel.hidden); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') setOpen(false); });
+    document.addEventListener('click',function(e){ if(!ask.contains(e.target)) setOpen(false); });
+  }
+})();

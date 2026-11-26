@@ -1,7 +1,7 @@
 # Static site generator for the BMT coded preview. Run: python3 build.py
-import csv, re, html, os, glob, json, hashlib, subprocess, datetime
+import csv, re, html, os, glob, json, hashlib, subprocess, datetime, shutil
 from PIL import Image
-V='live9'  # cache-bust tag for style.css / site.js
+V='chris1'  # cache-bust tag for style.css / site.js (preview redesign)
 PHONE='020 3909 8200'; TEL='tel:+442039098200'; EMAIL='email@businessmovers.tech'
 # Email is never written into the HTML (anti-scraping): pages carry an encoded data-k (reverse(base64(reverse(address)))) that site.js
 # turns into a mailto link on load. Without JS the link reads 'email us via the contact form' and points at /contact/.
@@ -72,6 +72,25 @@ def ph(s):
     s=re.sub(r'\s*\[(?:PLACEHOLDER|CONFIRM)[^\]]*\]', '', s)
     return s.strip()
 
+def cb(label):
+    """Visible preview placeholder. Never invent CB copy as fact."""
+    return f'<span class="cb-ph">[CB to supply: {html.escape(label)}]</span>'
+
+def vis(s, label):
+    """Show existing published text; surface [PLACEHOLDER]/[CONFIRM] markers instead of stripping them."""
+    s=(s or '').strip()
+    if not s or s.startswith('[PLACEHOLDER'):
+        return cb(label)
+    def repl_mark(m):
+        raw=m.group(0)[1:-1]
+        kind,_,rest=raw.partition(':')
+        rest=(rest or '').strip()
+        if kind.upper().startswith('CONFIRM'):
+            return f'<span class="cb-ph">[CB to confirm: {html.escape(rest or label)}]</span>'
+        return cb(rest or label)
+    return re.sub(r'\[(?:PLACEHOLDER|CONFIRM)[^\]]*\]', repl_mark, s)
+
+
 IG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.8a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-9.6a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>'
 YT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31 31 0 000 12a31 31 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31 31 0 0024 12a31 31 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>'
 LI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 110-4.2 2.1 2.1 0 010 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>'
@@ -82,12 +101,12 @@ SOCIAL=f'''<div class="socials">
 
 # Clean URLs: every page is <slug>/index.html, linked root-absolute with a trailing slash (no GitHub redirect)
 URL={'index':'/','about':'/about-us/','services':'/services/','projects':'/projects/','contact':'/contact/',
- 'privacy-policy':'/privacy-policy/','accessibility-statement':'/accessibility-statement/'}
+ 'room-builder':'/room-builder/','privacy-policy':'/privacy-policy/','accessibility-statement':'/accessibility-statement/'}
 def purl(s): return f'/projects/{s}/'
 # Cookie consent banner (UK ICO: Accept and Reject equally prominent). Hidden unless the head script adds .cc-ask (no stored choice) or 'Cookie settings' reopens it.
 CONSENT='''<div class="cc" id="cc" role="region" aria-label="Cookie consent"><p>We use analytics cookies to understand how visitors find and use our site. No advertising cookies.</p>
 <div class="cc-b"><button type="button" class="cc-btn" data-cc="granted">Accept</button><button type="button" class="cc-btn" data-cc="denied">Reject</button><a class="cc-l" href="/privacy-policy/#cookies">Privacy policy</a></div></div>'''
-NAV=[('/','Home'),('/about-us/','About Us'),('/services/','Services'),('/projects/','Projects')]
+NAV=[('/','Home'),('/room-builder/','Room Builder'),('/services/','Services'),('/projects/','Projects'),('/about-us/','About'),('/contact/','Contact')]
 def header(cur):
     items=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==cur else ""}>{t}</a></li>' for h,t in NAV)
     return f'''<a href="#main" class="skip">Skip to content</a>{CONSENT}
@@ -97,19 +116,26 @@ def header(cur):
 <a class="btn btn-blue mbook" href="/contact/">Book</a>
 <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <ul class="menu" id="menu">{items}<li class="cta"><a class="btn btn-blue" href="/contact/">Book a Consultation</a></li>
-<li class="mcontact"><a href="{TEL}">{PHONE}</a>{elink()}</li></ul>
+<li class="mcontact"><a href="{TEL}">{PHONE}</a><a href="/contact/#contact-form">Send a message</a></li></ul>
 </nav></header><div id="main"></div>'''
 
 FOOTER=f'''<footer class="site-footer"><div class="container">
 <div class="fgrid">
 <div>{pic('/assets/img/bmt-logo-white.png','BMT','100px',widths=(240,400))}<p>Workplace technology partner. Connectivity, IT, audio visual and meeting spaces for businesses across London</p>{SOCIAL}</div>
-<div><h2 class="fh">SERVICES</h2><ul><li><a href="/services/#telecommunications">Telecommunications</a></li><li><a href="/services/#audio-visual">Audio Visual</a></li><li><a href="/services/#it-support">IT Support</a></li><li><a href="/services/#acoustic-treatments">Acoustic Treatments</a></li></ul></div>
-<div><h2 class="fh">COMPANY</h2><ul><li><a href="/about-us/">About Us</a></li><li><a href="/projects/">Projects</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><button type="button" class="cookie-settings">Cookie settings</button></li><li><a href="/accessibility-statement/">Accessibility</a></li></ul></div>
-<div><h2 class="fh">CONTACT</h2><ul><li><a href="{TEL}">{PHONE}</a></li><li>{elink()}</li><li>1st Floor, 1 Bastwick Street<br>London, EC1V 3NU</li><li style="margin-top:16px"><a class="btn btn-blue" href="/contact/">Book a Consultation</a></li></ul></div>
+<div><h2 class="fh">SERVICES</h2><ul><li><a href="/services/#digital-infrastructure">Digital Infrastructure</a></li><li><a href="/services/#it-support">IT Support</a></li><li><a href="/services/#audio-visual">Audio Visual</a></li><li><a href="/services/#meeting-space">Meeting Space</a></li></ul></div>
+<div><h2 class="fh">COMPANY</h2><ul><li><a href="/about-us/">About</a></li><li><a href="/room-builder/">Room Builder</a></li><li><a href="/projects/">Projects</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><button type="button" class="cookie-settings">Cookie settings</button></li><li><a href="/accessibility-statement/">Accessibility</a></li></ul></div>
+<div><h2 class="fh">CONTACT</h2><ul><li><a href="{TEL}">{PHONE}</a></li><li><a href="/contact/#contact-form">Send a message</a></li><li>1st Floor, 1 Bastwick Street<br>London, EC1V 3NU</li><li style="margin-top:16px"><a class="btn btn-blue" href="/contact/">Book a Consultation</a></li></ul></div>
 </div>
 <div class="fbottom"><span>© 2026 BMT - Business Movers Tech</span><span>London - United Kingdom</span></div>
 </div></footer>
 <div class="sticky-cta"><a class="btn btn-blue" href="/contact/">Book a Consultation</a><a class="btn btn-navy" href="{TEL}">Call us</a></div>
+<div class="ask-human" id="ask-human">
+<button type="button" class="ask-human-btn" aria-expanded="false" aria-controls="ask-human-panel">Talk to a human</button>
+<div class="ask-human-panel" id="ask-human-panel" hidden role="dialog" aria-label="Talk to a human">
+<p>Want to speak to someone in the team? Send a message or call us — no chat account needed.</p>
+<a class="btn btn-blue" href="/contact/#contact-form">Send a message</a>
+<a class="btn btn-navy" href="{TEL}">Call {PHONE}</a>
+</div></div>
 <script src="/assets/site.js?v={V}"></script></body></html>'''
 
 def head(title, desc, og='assets/img/home-hero.jpg', path='', ld=()):
@@ -204,63 +230,69 @@ def last_row_cls(i,k):
     return ' '.join(c)
 
 def pcard(r, cls=''):
-    s=r['slug']
+    s=r['slug']; img=r.get('img_slug',s)
+    phish=' is-ph' if r.get('placeholder') else ''
+    badge='<span class="ph-badge">Placeholder — [CB to supply]</span>' if r.get('placeholder') else ''
     sz='(min-width:1680px) 1520px, 92vw' if 'pfeature' in cls else '(max-width:600px) 92vw, (max-width:960px) 46vw, 31vw'
-    return f'''<a class="pcard reveal {cls}" href="/projects/{s}/" data-cat="{TAGS[s]}">
-{pic(f"/assets/projects/{s}/card.jpg",ALT[s][0],sz)}
-<div class="cap"><span class="meta">{EYEBROW[s]}</span><h3>{r['title']}</h3><p>{CARD[s]}</p><span class="go">View project →</span></div></a>'''
+    return f'''<a class="pcard reveal {cls}{phish}" href="/projects/{s}/" data-cat="{TAGS[s]}">
+{pic(f"/assets/projects/{img}/card.jpg",ALT[s][0],sz)}
+<div class="cap">{badge}<span class="meta">{EYEBROW[s]}</span><h3>{r['title']}</h3><p>{CARD[s]}</p><span class="go">View project →</span></div></a>'''
+
+# 21 clearly marked placeholder slots so the Projects index totals 30.
+# Reuse existing photos (no invented clients). Pages stay distinct via slug + CB labels.
+REAL_P=list(P)
+SRC_SLUGS=[r['slug'] for r in REAL_P]
+SECTOR={
+ 'carwow-hq':'Technology','vr-capital':'Financial services','garden-court-chambers':'Legal',
+ 'venner':'Professional services','wild':'Event space','gridworks':'Workplace technology',
+ 'preston-turnbull':'Legal & advisory','menzies-aviation':'Aviation','mfb-solicitors':'Legal'
+}
+SIZE={
+ 'menzies-aviation':'3 meeting rooms and 2 offices',
+ 'mfb-solicitors':'4 video conferencing rooms and a divisible event space'
+}
+for i in range(1, 22):
+    src=SRC_SLUGS[(i-1)%len(SRC_SLUGS)]
+    n=f'{i:02d}'; slug=f'coming-soon-{n}'
+    title=f'Coming soon {n}'
+    P.append({'title':title,'slug':slug,'location':'','type':'','duration':'','summary':'','challenge':'','solution':'','result':'','quote':'','quoteAuthor':'','placeholder':True,'img_slug':src,'order':str(100+i)})
+    SEO[slug]=(f'Coming soon {n} | BMT Projects','Placeholder project slot awaiting content from CB.')
+    ALT[slug]=[f'Placeholder photograph (reused from another BMT project) for coming soon slot {n}']+ALT[src][1:]
+    CARD[slug]='[CB to supply: project summary]'
+    TAGS[slug]='coming'
+    EYEBROW[slug]='Placeholder'
+for r in P:
+    r['gal']=sorted(glob.glob(f"assets/projects/{r.get('img_slug', r['slug'])}/g*.jpg"),key=lambda x:int(re.findall(r'g(\d+)',x)[-1]))
+
+POTM=f'''<section class="potm" id="product-of-the-month"><div class="container potm-grid reveal">
+<div><span class="eyebrow">This month</span><h2>Product of the month</h2>
+<p>{cb('product name')}</p>
+<p>{cb('short description and why it is being promoted this month')}</p>
+<p>{cb('key specification or offer details')}</p>
+<div class="ctas" style="margin-top:1.25rem"><a class="btn btn-blue" href="/contact/#contact-form">Ask about this product</a></div></div>
+<div>{pic('/assets/img/service-acoustic-treatments.jpg','Placeholder image for product of the month — existing site photograph until CB supplies a product image','(max-width:860px) 92vw, 46vw')}</div>
+</div></section>'''
 
 pages={}
 # ---------- HOME
 logos=[('carwow','Carwow'),('garden-court-north-chambers','Garden Court North Chambers'),('preston-turnbull','Preston Turnbull'),('venner-shipley','Venner Shipley'),('wild','Wild')]
-SERV=[('telecommunications','Telecommunications','feature-connectivity.png','High-performance fibre, Wi-Fi and network infrastructure that keeps your teams connected and your business running smoothly.'),
- ('audio-visual','Audio Visual','feature-audio-visual.jpg','Smart, reliable AV, from Microsoft Teams and Zoom Rooms to boardrooms, event spaces and digital signage.'),
- ('it-support','IT Support','feature-it-support.jpg','Proactive managed IT, cyber security and responsive technical support to keep your business secure and productive.'),
- ('acoustic-treatments','Acoustic Treatments','feature-meeting-spaces.jpg','Specialised acoustic materials and sound management for better-sounding, more comfortable rooms.')]
+# Official sites only; Wild has no confirmed public URL, so its logo is not linked.
+LOGO_SITES={'carwow':'https://www.carwow.co.uk','garden-court-north-chambers':'https://www.gcnchambers.co.uk','preston-turnbull':'https://www.preston-turnbull.com','venner-shipley':'https://www.vennershipley.co.uk'}
+def logo_item(f,a):
+    img=icon(f'/assets/logos/{f}.png',f'{a} logo',px=154)
+    url=LOGO_SITES.get(f)
+    return f'<a href="{url}" target="_blank" rel="noopener">{img}</a>' if url else f'<span>{img}</span>'
+LOGO_TRACK=''.join(logo_item(f,a) for f,a in logos)
+PRODUCTS=[
+ ('fibre','Fibre / Wayleave Management','/services/#digital-infrastructure','p-fibre','Fibre connectivity and wayleave management for workplace moves and upgrades. '+cb('short example')),
+ ('meeting','Meeting Room','/services/#audio-visual','p-meeting','Meeting rooms designed, installed and supported so they are ready to use on day one. '+cb('short example')),
+ ('acoustics','Acoustics','/services/#meeting-space','p-acoustics','Acoustic treatment, pods and booths that make meeting spaces comfortable and usable. '+cb('short example')),
+ ('it','IT Support','/services/#it-support','p-it','IT support covering break-fix, delivery and cyber security for your workplace. '+cb('short example')),
+]
 STEPS=[('Survey','We start on site, or from the plans if the walls aren\'t built yet, to understand your spaces, people and goals.'),
  ('Design','We design consistent, easy-to-use rooms and resilient connectivity, choosing the right platform and products for how you work.'),
  ('Install','Our engineers install, test and project-manage the work around your programme, so you\'re live and ready on completion day.'),
  ('Support','Training at handover, then ongoing support: remote help, onsite engineering, firmware and security updates, and warranty management.')]
-pages['index']=head('Business Movers Technology | Workplace Tech London','Fibre, IT support, audio visual and acoustics for London workplaces. BMT designs, installs and supports technology that keeps your business moving.',path='/',ld=[WEBSITE])+header('/')+f'''
-<main>
-<section class="hero"><div class="hero-bg">{pic('/assets/img/home-hero.jpg','Long boardroom table with blue chairs facing a wall-mounted display at Carwow’s London HQ',lazy=False,high=True)}</div>
-<div class="container"><h1><span>Business</span><span class="o">Movers</span><span>Technology</span></h1>
-<div class="ctas"><a class="btn btn-blue" href="/contact/">Book a Consultation</a><a class="btn btn-outline" href="/projects/">View Our Projects</a></div></div>
-<a class="scroll-down" href="#clients" aria-label="Scroll down"></a></section>
-
-<section id="clients" class="clients center" style="padding-block:clamp(48px,6vw,80px)"><div class="container reveal">
-<h2>Trusted by organisations across London</h2>
-<p>Supporting landlords, occupiers and project teams with workplace technology from concept through to ongoing support.</p>
-<div class="logos">{''.join(icon(f'/assets/logos/{f}.png',f'{a} logo',px=154) for f,a in logos)}</div>
-</div></section>
-
-<section class="bg-grey"><div class="container">
-<div class="sec-head"><div><span class="eyebrow">Our work</span><h2 style="margin-top:8px">Featured projects</h2>
-<p style="color:var(--muted);max-width:620px;margin-top:10px">Every project is a working environment we designed, installed and now support, from financial services boardrooms to busy headquarters and meeting rooms.</p></div>
-<div style="display:flex;gap:18px;align-items:center"><a class="link" href="/projects/">View all projects →</a><div class="arrows"><button class="arrow" data-prev aria-label="Previous projects">←</button><button class="arrow" data-next aria-label="Next projects">→</button></div></div></div>
-<div class="carousel"><div class="track">{''.join(f'<a class="slide" href="/projects/{r["slug"]}/">{pic(f"/assets/projects/{r["slug"]}/card.jpg",ALT[r["slug"]][0],"(max-width:600px) 78vw, (max-width:960px) 45vw, 30vw")}<div class="cap"><h3>{r["title"]}</h3><p>{CARD[r["slug"]]}</p></div></a>' for r in P)}</div></div>
-</div></section>
-
-<section id="services"><div class="container">
-<div class="center reveal"><span class="eyebrow">What we do</span><h2 style="margin-top:8px">Workplace technology, end to end</h2><hr class="rule"></div>
-<div class="features" style="margin-top:36px">{''.join(f'<a class="feature reveal" href="/services/#{a}">{icon(f"/assets/icons/{i}",px=56)}<h3>{t.upper()}</h3><p>{d}</p><span class="link" style="display:inline-block;margin-top:14px;font-size:14px">Learn more →</span></a>' for a,t,i,d in SERV)}</div>
-<p class="center" style="margin-top:36px"><a class="btn btn-navy" href="/services/">All services →</a></p>
-</div></section>
-
-<section class="bg-grey"><div class="container">
-<div class="reveal"><span class="eyebrow">Our process</span><h2 style="margin-top:8px">How we work</h2><p style="color:var(--muted);margin-top:10px">One partner from first conversation to day-one go-live and beyond.</p></div>
-<div class="steps">{''.join(f'<div class="step reveal"><b>{i:02d}</b><h3>{t}</h3><p>{d}</p></div>' for i,(t,d) in enumerate(STEPS,1))}</div>
-</div></section>
-{CTA}
-</main>'''+FOOTER
-
-# ---------- ABOUT
-wwd=[('microsoft-teams-zoom-meeting-rooms','Microsoft Teams and Zoom meeting rooms'),('it-support-managed-services','IT Support &amp; Managed Services'),
- ('audio-visual-solutions','Audio Visual Solutions'),('cctv-access-control','CCTV &amp; Access Control'),
- ('enterprise-internet-connectivity','Enterprise Internet Connectivity'),('digital-signage','Digital Signage'),
- ('structured-cabling-network-infrastructure','Structured Cabling &amp; Network Infrastructure'),('room-booking-workplace-technology','Room Booking &amp; Workplace Technology'),
- ('wifi-design-heatmapping','Wi-Fi Design &amp; Heatmapping'),('acoustic-solutions-sound-management','Acoustic Solutions &amp; Sound Management')]
-ticks=['Independent technology experts','Experienced across commercial offices of all sizes','Focused on quality and long-term partnerships','Responsive, proactive and easy to work with','Committed to delivering projects on time and within budget']
 QUOTES=[("The BMT solution has significantly improved our team’s productivity. The integration was seamless and has already had a positive impact on our operations.","Billy White","Events Manager, Preston Turnbull"),
 ("It has transformed meeting participation from a routine task into an engaging experience that users actively seek out.","Noel V. Pereira","Operational Standards Manager – Cargo, Menzies Aviation"),
 ("The AV solution BMT delivered has vastly improved productivity and allowed users to quickly set up Teams calls without IT assistance. I strongly recommend BMT to other law firms or any company looking to enhance its AV equipment, especially if you operate in a listed environment.","Paul Whitting","Telecommunications and Office Facilities, MFB Solicitors"),
@@ -270,32 +302,125 @@ QUOTES=[("The BMT solution has significantly improved our team’s productivity.
 ("Impressively, BMT managed to install and activate a dedicated fibre line within just one week.","Paul Bohannon","London Forfaiting Company"),
 ("They were able to deliver on a very tight timeline and, somewhat amazingly, everything worked the first time we tried to use it.","Kevin Leicht","Index Exchange"),
 ("We have internet up and running thanks to your great team … Ben and Jack were amazing.","Ian Cooke","Keystone Law")]
+HERO_SLIDES=[
+ ('/assets/img/home-hero.jpg','Long boardroom table with blue chairs facing a wall-mounted display at Carwow’s London HQ'),
+ ('/assets/img/projects-hero.jpg','Workplace meeting space photograph — placeholder hero image until CB supplies three hero pictures'),
+ ('/assets/img/about-photo.jpg','Boardroom with an oval timber table, video display and striped artwork on the walls — placeholder hero image until CB supplies three hero pictures'),
+]
+hero_slides=''.join(f'<div class="hero-slide{" is-on" if i==0 else ""}"><div class="hero-bg">{pic(src,alt,lazy=i>0,high=i==0)}</div></div>' for i,(src,alt) in enumerate(HERO_SLIDES))
+hero_dots=''.join(f'<button type="button" class="hero-dot" aria-label="Show hero image {i+1}" aria-current="{"true" if i==0 else "false"}"><i></i></button>' for i in range(len(HERO_SLIDES)))
+pages['index']=head('Business Movers Technology | Workplace Tech London','Fibre, IT support, audio visual and acoustics for London workplaces. BMT designs, installs and supports technology that keeps your business moving.',path='/',ld=[WEBSITE])+header('/')+f'''
+<main>
+<section class="hero hero-slider" aria-label="Featured photographs">
+<div class="hero-slides">{hero_slides}</div>
+<div class="container">
+<p class="hero-kicker">Business Movers Technology</p>
+<h1 class="hero-slogan">{cb('slogan')}</h1>
+<p class="hero-lead">{cb('hero introductory text')}</p>
+<p class="cb-note">Hero photographs: existing site images used until CB supplies three pictures (due 2 Dec).</p>
+<div class="ctas"><a class="btn btn-blue" href="/contact/">Book a Consultation</a><a class="btn btn-outline" href="/projects/">View Our Projects</a></div></div>
+<div class="hero-dots" role="group" aria-label="Hero photographs">{hero_dots}</div>
+<a class="scroll-down" href="#overview" aria-label="Scroll down"></a></section>
+
+<section id="overview"><div class="container reveal">
+<span class="eyebrow">What we do</span>
+<h2 style="margin-top:8px">A high-level overview</h2>
+<hr class="rule">
+<p class="overview-copy">{cb('homepage overview / what we do')}</p>
+<p class="overview-copy">{cb('supporting paragraph on how BMT works with clients')}</p>
+</div></section>
+
+<section id="clients" class="clients center" style="padding-block:clamp(48px,6vw,80px)"><div class="container reveal">
+<h2>Trusted by organisations</h2>
+<p>Supporting landlords, occupiers and project teams with workplace technology from concept through to ongoing support.</p>
+<div class="logo-marquee" aria-label="Organisations BMT has worked with">
+<div class="logo-track">{LOGO_TRACK}{LOGO_TRACK}</div>
+</div>
+</div></section>
+
+<section id="products"><div class="container">
+<div class="center reveal"><span class="eyebrow">Main products</span><h2 style="margin-top:8px">What we deliver</h2><hr class="rule"></div>
+<div class="products">{''.join(f'<a class="product {cls} reveal" href="{href}"><h3>{t}</h3><p>{d}</p><span class="link">Learn more →</span></a>' for key,t,href,cls,d in PRODUCTS)}</div>
+<p class="center" style="margin-top:36px"><a class="btn btn-navy" href="/services/">All services →</a></p>
+</div></section>
+
+<section class="bg-grey" id="projects-highlight"><div class="container">
+<div class="sec-head"><div><span class="eyebrow">Our work</span><h2 style="margin-top:8px">Projects</h2>
+<p style="color:var(--muted);max-width:620px;margin-top:10px">Every project below is a working environment we designed, installed and now support. Further case studies are marked as placeholders on the projects page.</p></div>
+<div style="display:flex;gap:18px;align-items:center"><a class="link" href="/projects/">View all projects →</a><div class="arrows"><button class="arrow" data-prev aria-label="Previous projects">←</button><button class="arrow" data-next aria-label="Next projects">→</button></div></div></div>
+<div class="carousel"><div class="track">{''.join(f'<a class="slide" href="/projects/{r["slug"]}/">{pic(f"/assets/projects/{r["slug"]}/card.jpg",ALT[r["slug"]][0],"(max-width:600px) 78vw, (max-width:960px) 45vw, 30vw")}<div class="cap"><h3>{r["title"]}</h3><p>{CARD[r["slug"]]}</p></div></a>' for r in REAL_P)}</div></div>
+</div></section>
+
+<section id="slas"><div class="container reveal">
+<span class="eyebrow">Support</span>
+<h2 style="margin-top:8px">Response times and SLAs</h2>
+<p class="overview-copy">Published figures will be supplied by CB. The labels below are structure only — these are not live commitments.</p>
+<div class="sla-grid">
+<div class="sla"><p class="fig">{cb('priority response time')}</p><p>Priority / critical incidents</p></div>
+<div class="sla"><p class="fig">{cb('standard response time')}</p><p>Standard support requests</p></div>
+<div class="sla"><p class="fig">{cb('availability or other SLA figure')}</p><p>Service availability</p></div>
+</div>
+</div></section>
+
+<section class="bg-grey" id="room-builder-teaser"><div class="container rb-teaser">
+<div class="reveal"><span class="eyebrow">Room Builder</span><h2 style="margin-top:8px">Design a meeting room</h2>
+<p class="overview-copy">Start with a pre-made package, or speak to BMT to fully design a space around how you work.</p>
+<p class="overview-copy">{cb('short Room Builder teaser copy')}</p>
+<div class="ctas" style="margin-top:1.25rem"><a class="btn btn-blue" href="/room-builder/">Open Room Builder</a><a class="btn btn-navy" href="/contact/#contact-form">Speak to BMT to fully design</a></div></div>
+<div class="reveal">{pic('/assets/img/services-hero.jpg','Conference room with a wide display — Room Builder teaser photograph','(max-width:860px) 92vw, 46vw')}</div>
+</div></section>
+
+<section><div class="container">
+<div class="reveal"><span class="eyebrow">Our process</span><h2 style="margin-top:8px">How we work</h2><p style="color:var(--muted);margin-top:10px">One partner from first conversation to day-one go-live and beyond.</p></div>
+<div class="steps">{''.join(f'<div class="step reveal"><b>{i:02d}</b><h3>{t}</h3><p>{d}</p></div>' for i,(t,d) in enumerate(STEPS,1))}</div>
+</div></section>
+
+<section class="bg-grey" id="testimonials"><div class="container">
+<div class="center reveal"><span class="eyebrow">Testimonials</span><h2 style="margin-top:8px">What our clients say</h2><hr class="rule">
+<p style="color:var(--muted)">Quotes already published on the current site. Additional testimonials: {cb('further client quotes')}.</p></div>
+<div class="quotes">{''.join(f'<figure class="qcard reveal"><p>{q}</p><cite><b>{n}</b>{r}</cite></figure>' for q,n,r in QUOTES)}</div>
+</div></section>
+
+{POTM}
+{CTA}
+</main>'''+FOOTER
+
+# ---------- ABOUT
+wwd=[('microsoft-teams-zoom-meeting-rooms','Microsoft Teams and Zoom meeting rooms'),('it-support-managed-services','IT Support &amp; Managed Services'),
+ ('audio-visual-solutions','Audio Visual Solutions'),('cctv-access-control','CCTV &amp; Access Control'),
+ ('enterprise-internet-connectivity','Enterprise Internet Connectivity'),('digital-signage','Digital Signage'),
+ ('structured-cabling-network-infrastructure','Structured Cabling &amp; Network Infrastructure'),('room-booking-workplace-technology','Room Booking &amp; Workplace Technology'),
+ ('wifi-design-heatmapping','Wi-Fi Design &amp; Heatmapping'),('acoustic-solutions-sound-management','Acoustic Solutions &amp; Sound Management')]
 pages['about']=head('About BMT | Business Movers Technology','One trusted partner for workplace technology – consultancy, design, installation, project management, training and ongoing support.','assets/img/about-photo.jpg',path='/about-us/',ld=[crumbs(('About Us','/about-us/'))])+header('/about-us/')+page_hero('About Us','about-photo.jpg','Smarter, better-connected workplaces.')+f'''
 <main>
 <section><div class="container split">
-<div class="reveal"><span class="eyebrow">Who we are</span><h2 style="margin-top:8px">A trusted partner for workplace technology</h2><hr class="rule">
-<p>At Business Movers Technology, we help organisations create smarter, better-connected workplaces. We design, deliver and support technology solutions that make collaboration easier, improve productivity and provide the reliable infrastructure businesses depend on every day.</p>
-<p>With decades of combined industry experience, our team works closely with clients to understand their goals and deliver technology that is simple to use, scalable and built for the future.</p>
-<p>From a single meeting room to a complete office fit-out, we provide a fully managed service, from consultancy and design through to installation, project management, training and ongoing support.</p>
-<p>Whether you're relocating, refurbishing, expanding or upgrading your workplace technology, Business Movers Technology provides a single trusted partner to manage every stage of your project. We work with property companies, landlords, fit-out specialists, project managers, architects and businesses across the UK, helping them create modern, connected workspaces that people enjoy using.</p></div>
+<div class="reveal"><span class="eyebrow">Who we are</span><h2 style="margin-top:8px">About Business Movers Technology</h2><hr class="rule">
+<p class="about-placeholder">{cb('About Us opening paragraph')}</p>
+<p class="about-placeholder">{cb('About Us story / how BMT works with clients')}</p>
+<p class="about-placeholder">{cb('About Us closing paragraph')}</p>
+<p class="cb-note">Chris is rewriting this page. Existing published copy has been taken down on this preview only, ready for CB content (due 2 Dec).</p>
+</div>
 <div class="photo reveal">{pic('/assets/img/about-photo.jpg','Boardroom with an oval timber table, video display and striped artwork on the walls','(max-width:860px) 92vw, 46vw')}</div>
 </div></section>
 
-<section class="bg-grey" style="padding-block:clamp(48px,6vw,80px)"><div class="container reveal">
-<p class="pull"><strong>Our mission is simple:</strong> to deliver technology that enables people to communicate better, collaborate more effectively and work smarter.</p></div></section>
+<section class="bg-grey"><div class="container reveal">
+<h2>Our location</h2>
+<p>We are based at <strong>1st Floor, 1 Bastwick Street, London, EC1V 3NU</strong>.</p>
+<p style="color:var(--muted);max-width:40rem">The EC1V 3PS postcode sometimes associated with Bastwick Street belongs to a different building (47–58 Bastwick Street). The office address used across this site is EC1V 3NU.</p>
+<p style="margin-top:12px"><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=1+Bastwick+Street+London+EC1V+3NU" target="_blank" rel="noopener">Open in Google Maps →</a></p>
+</div></section>
 
 <section><div class="container">
 <div class="center reveal"><h2>What we do</h2><hr class="rule"><p style="color:var(--muted)">We bring together the technologies that modern businesses need, including:</p></div>
 <ul class="whatwedo reveal" style="margin:28px auto 0">{''.join(f'<li>{icon(f"/assets/icons/{i}.png",px=48)}<span>{t}</span></li>' for i,t in wwd)}</ul>
 </div></section>
 
-<section class="bg-grey"><div class="container why">
-<div class="reveal"><span class="eyebrow">Why choose BMT?</span><h2>Technology should empower people, not create complexity.</h2><hr class="rule">
-<p>That's why we focus on delivering solutions that are intuitive, reliable and tailored to the way your business works. Every project is managed by experienced specialists who take pride in delivering exceptional service, clear communication and high-quality workmanship.</p></div>
-<div class="reveal"><p style="color:var(--ink,var(--navy));font-weight:600">Our clients value us because we are:</p>
-<ul class="ticks">{''.join(f'<li>{icon("/assets/icons/check.png",px=22)}{t}</li>' for t in ticks)}</ul></div>
+<section class="bg-grey" id="ask-human"><div class="container ask-human-inline reveal">
+<span class="eyebrow">Talk to us</span>
+<h2 style="margin-top:8px">Ask for a human</h2>
+<p>If you would rather speak to someone in the team than use a form, call us or send a message and ask for a person. There is also a “Talk to a human” button on every page.</p>
+<div class="ctas" style="margin-top:1.25rem"><a class="btn btn-blue" href="/contact/#contact-form">Send a message</a><a class="btn btn-navy" href="{TEL}">Call {PHONE}</a></div>
 </div></section>
-
 
 <section><div class="container">
 <div class="center reveal"><span class="eyebrow">Client voices</span><h2 style="margin-top:8px">What our clients say</h2><hr class="rule"></div>
@@ -306,41 +431,44 @@ pages['about']=head('About BMT | Business Movers Technology','One trusted partne
 
 # ---------- SERVICES
 AVREL=['carwow-hq','vr-capital','menzies-aviation','mfb-solicitors','preston-turnbull','garden-court-chambers','venner','wild','gridworks']
-TITLES={r['slug']:r['title'] for r in P}
+TITLES={r['slug']:r['title'] for r in P if not r.get('placeholder')}
 def rel(slugs): return ''.join(f'<a href="/projects/{s}/">{TITLES[s]}</a>' for s in slugs)
-SROWS=[('telecommunications','Telecommunications','feature-connectivity.png','service-telecoms-photo.jpg','Blue network cables connected to a patch panel',
- 'High-performance connectivity solutions that keep your teams connected and your business running smoothly. We install new fibre, manage the wayleave and liaise with Openreach, so you can focus on your move.',
- ['Fibre internet from 100Mbps to 10Gbps, fully managed, with 24/7 support','Full resilience with dual fibre circuits and automatic failover','Wi-Fi design, desktop and onsite surveys, LANs, VLANs and firewalls','Wayleave management, telephony, and mobiles and data services'],
+SROWS=[
+('digital-infrastructure','Digital Infrastructure','feature-connectivity.png','service-telecoms-photo.jpg','Blue network cables connected to a patch panel','svc-infra',
+ 'Fibre, Wi-Fi and consultancy for workplaces that need to stay connected through a move, a fit-out or an upgrade.',
+ ['Fibre / wayleave management — we install new fibre, manage the wayleave and liaise with Openreach','Wi-Fi design, desktop and onsite surveys, LANs, VLANs and firewalls','Consultancy for connectivity, resilience and dual-circuit failover','Fibre internet from 100Mbps to 10Gbps, fully managed, with 24/7 support'],
  '',''),
-('audio-visual','Audio Visual','feature-audio-visual.jpg','services-hero.jpg','Menzies Aviation conference room with U-shaped tables and an ultra-wide display',
- 'Smart, reliable AV solutions that make every meeting, presentation and event effortless. We cover everything from 2-person huddle spaces to 100+ person event spaces, fully integrated with Microsoft Teams or Zoom Rooms.',
- ['Microsoft Teams Rooms and Zoom Rooms with one-touch join','Consistent, easy-to-use rooms that need no training and no cables to find','Boardrooms, event spaces, training and divisible rooms','Digital signage, wayfinding, and room and desk booking'],rel(AVREL),''),
-('it-support','IT Support','feature-it-support.jpg','service-it-support.jpg','Engineer working inside a computer',
- 'Proactive IT support and managed services that help your business stay secure, productive and prepared for the future, with responsive technical support when you need it.',
- ['Proactive managed IT services and cyber security','Remote support team with onsite engineering','Firmware updates, security updates and warranty management','Infrastructure that connects everything from staff PCs to the door entry system'],
+('it-support','IT Support','feature-it-support.jpg','service-it-support.jpg','Engineer working inside a computer','svc-it',
+ 'IT support that covers break-fix, delivery and cyber security, with responsive technical help when you need it.',
+ ['Break-fix and responsive technical support, remote and onsite','Delivery of managed IT services for day-to-day workplace operations','Cyber security, firmware and security updates, and warranty management','Infrastructure that connects everything from staff PCs to the door entry system'],
  rel(['gridworks']),''),
-('acoustic-treatments','Acoustic Treatments','feature-meeting-spaces.jpg','service-acoustic-treatments.jpg','Dark acoustic fabric texture',
- 'Specialised material for better-sounding rooms. Acoustic treatment is often forgotten, so we build it into every design from the start, alongside meeting pods and workplace environments designed for collaboration.',
- ['Acoustic solutions and sound management','Acoustic treatments for meeting rooms and open spaces','Meeting pods and collaborative workplace environments','Considered at design stage alongside your AV, not as an afterthought'],
- '','')]
-pages['services']=head('Services | Telecoms, AV, IT & Acoustics | BMT','Telecommunications, audio visual, IT support and acoustic treatments for modern offices – fully project-managed and supported by BMT.','assets/img/services-hero.jpg',path='/services/',ld=[crumbs(('Services','/services/'))])+header('/services/')+page_hero('Services','services-hero.jpg','Specialist solutions in telecommunications, audio visual and IT support, designed for modern workplaces.')+f'''
-<main><section class="bg-grey" style="padding-block:40px"><div class="container">
+('audio-visual','Audio Visual','feature-audio-visual.jpg','services-hero.jpg','Menzies Aviation conference room with U-shaped tables and an ultra-wide display','svc-av',
+ 'Meeting rooms, event spaces and AV consultancy, from two-person huddle rooms to 100+ person events, integrated with Microsoft Teams or Zoom Rooms.',
+ ['Meeting rooms — Microsoft Teams Rooms and Zoom Rooms with one-touch join','Event space technology for presentations, training and divisible rooms','Consultancy for room design, control systems and consistent user experience','Digital signage, wayfinding, and room and desk booking'],
+ rel(AVREL),''),
+('meeting-space','Meeting Space','feature-meeting-spaces.jpg','service-acoustic-treatments.jpg','Dark acoustic fabric texture','svc-space',
+ 'Acoustics, pods and booths designed so people can meet, call and concentrate comfortably.',
+ ['Acoustics — treatments and sound management for meeting rooms and open spaces','Pods for focused work and private calls','Booths and collaborative workplace environments','Considered at design stage alongside your AV, not as an afterthought'],
+ '','')
+]
+pages['services']=head('Services | Digital Infrastructure, IT, AV & Meeting Space | BMT','Digital infrastructure, IT support, audio visual and meeting space services for modern offices — fully project-managed and supported by BMT.','assets/img/services-hero.jpg',path='/services/',ld=[crumbs(('Services','/services/'))])+header('/services/')+page_hero('Services','services-hero.jpg','Specialist solutions in digital infrastructure, IT support, audio visual and meeting space, designed for modern workplaces.')+f'''
+<main><section style="padding-block:40px"><div class="container">
 <p class="center" style="font-weight:600;margin-bottom:18px">All services come with full project management, consultancy and support.</p>
 <nav class="snav" aria-label="Services">{''.join(f'<a href="#{a}">{icon(f"/assets/icons/{i}",px=32)}{t}</a>' for a,t,i,*_ in SROWS)}</nav></div></section>
-<section style="padding-top:0"><div class="container">
-{''.join(f"""<article class="srow" id="{a}"><div class="simg reveal" style="position:relative">{pic("/assets/img/"+img,alt,"(max-width:860px) 92vw, 46vw")}{note}</div>
-<div class="reveal">{icon("/assets/icons/"+i,cls="sicon",px=56)}<h2>{t}</h2><p>{s}</p><ul class="bul">{''.join(f'<li>{b}</li>' for b in bl)}</ul>
+{''.join(f'''<section class="svc-band {cls}{' flip' if i%2 else ''}" id="{a}"><div class="container">
+<div class="copy reveal">{icon("/assets/icons/"+ic,cls="sicon",px=56)}<h2>{t}</h2><p>{body}</p><ul>{''.join(f'<li>{b}</li>' for b in bl)}</ul>
 {f'<div class="related"><strong>Related projects</strong>{rl}</div>' if rl else ''}
-<a class="btn btn-blue" href="/contact/">Discuss your project →</a></div></article>""" for a,t,i,img,alt,s,bl,rl,note in SROWS)}
-</div></section>
+<a class="btn btn-navy" href="/contact/">Discuss your project →</a></div>
+<div class="reveal">{pic("/assets/img/"+img,alt,"(max-width:860px) 92vw, 46vw")}</div>
+</div></section>''' for i,(a,t,ic,img,alt,cls,body,bl,rl,note) in enumerate(SROWS))}
 {CTA}</main>'''+FOOTER
 
 # ---------- PROJECTS index
-chips=[('all','All projects'),('meeting','Meeting rooms &amp; boardrooms'),('events','Event spaces'),('teams','Microsoft Teams Rooms'),('zoom','Zoom Rooms'),('legal','Legal'),('support','Ongoing support')]
+chips=[('all','All projects'),('meeting','Meeting rooms &amp; boardrooms'),('events','Event spaces'),('teams','Microsoft Teams Rooms'),('zoom','Zoom Rooms'),('legal','Legal'),('support','Ongoing support'),('coming','Coming soon — [CB to supply]')]
 feat=P[0]
 pages['projects']=head('Projects | Workplace AV & Technology | BMT','See the boardrooms, meeting rooms and event spaces BMT has designed, installed and supports for clients across London.','assets/img/projects-hero.jpg',path='/projects/',ld=[crumbs(('Projects','/projects/'))])+header('/projects/')+page_hero('Projects','projects-hero.jpg')+f'''
 <main><section><div class="container">
-<p class="intro-line reveal">From a listed legal chambers in Blackfriars to a venture capital boardroom in Kensington, every project below is a working environment we designed, installed and now support</p>
+<p class="intro-line reveal">Nine documented projects are shown first, with 21 clearly marked placeholder slots so this page totals 30 — as requested while further case studies are supplied by CB.</p>
 <div class="chips" role="group" aria-label="Filter projects">{''.join(f'<button class="chip{" active" if k=="all" else ""}" data-filter="{k}" aria-pressed="{"true" if k=="all" else "false"}">{t.upper()}</button>' for k,t in chips)}</div>
 <p class="count" id="pcount" aria-live="polite">{len(P)} projects</p>
 <h2 class="sr-only">All projects</h2>
@@ -348,46 +476,115 @@ pages['projects']=head('Projects | Workplace AV & Technology | BMT','See the boa
 </div></section>
 {CTA}</main>'''+FOOTER
 
-# Project -> service contextual links (every project is an AV install; Gridworks also has ongoing support, linked from IT Support)
+# Project -> service contextual links (every documented project is an AV install; Gridworks also has ongoing support)
 PSVC={s:[('audio-visual','Audio Visual')] for s in TITLES}
 PSVC['gridworks']=[('audio-visual','Audio Visual'),('it-support','IT Support')]
 def svc_fact(s):
+    if s not in PSVC: return ''
     return f'<div><dt>Services</dt><dd>{" · ".join(f"<a class={chr(34)}svc-link{chr(34)} href={chr(34)}/services/#{a}{chr(34)}>{t}</a>" for a,t in PSVC[s])}</dd></div>'
-# ---------- PROJECT pages (template: live Carwow HQ page – hero, facts, gallery – plus story, quote, next project, CTA)
+
+FEEDBACK={
+ 'preston-turnbull':[QUOTES[0]],
+ 'menzies-aviation':[QUOTES[1]],
+ 'mfb-solicitors':[QUOTES[2],QUOTES[3],QUOTES[4]],
+}
+def feedback_html(slug):
+    items=list(FEEDBACK.get(slug,[]))
+    cards=''
+    for i in range(3):
+        if i<len(items):
+            q,n,role=items[i]
+            cards+=f'<figure class="qcard reveal"><p>{q}</p><cite><b>{n}</b>{role}</cite></figure>'
+        else:
+            cards+=f'<figure class="qcard reveal"><p>{cb("client quote "+str(i+1))}</p><cite>{cb("name, role and organisation")}</cite></figure>'
+    return f'<section class="bg-grey" id="the-feedback"><div class="container"><div class="reveal"><h2>The feedback</h2><p class="cb-note">Only quotes already published on the current site are shown as fact. Empty slots are waiting for CB.</p></div><div class="feedback">{cards}</div></div></section>'
+
+# ---------- PROJECT pages
 for i,r in enumerate(P):
-    s=r['slug']; nxt=P[(i+1)%len(P)]; alts=ALT[s]
+    s=r['slug']; img=r.get('img_slug',s); nxt=P[(i+1)%len(P)]; nxt_img=nxt.get('img_slug',nxt['slug']); alts=ALT[s]
     gal=r['gal']; figs=''
     for j,cls in gallery_plan(gal):
         g=gal[j]
         gs='(min-width:1680px) 1520px, 92vw' if 'wide' in cls else '(max-width:600px) 92vw, (min-width:1680px) 760px, 46vw'
         figs+=f'<figure class="reveal {cls}">{pic("/"+g,alts[j+1] if j+1<len(alts) else r["title"],gs,attrs=f" data-full={chr(34)}/{g}{chr(34)}")}</figure>'
-    logo=f'<div class="logo"><dt>Client</dt><dd>{icon(f"/assets/logos/{LOGO[s]}.png",f"{r['title']} logo",px=154)}</dd></div>' if s in LOGO else ''
-    facts=''.join(f'<div{c}><dt>{k}</dt><dd>{v}</dd></div>' for k,v,c in [('Location',ph(r['location']),' class="loc"'),('Type',ph(r['type']),''),('Duration',ph(r['duration']),'')] if v)+svc_fact(s)+logo
-    story=[(k,ph(r[f])) for k,f in [('The brief','challenge'),('What we delivered','solution'),('The result','result')]]
-    story=[(k,v) for k,v in story if v]
-    story_html=f'''<section{' style="padding-top:clamp(40px,5vw,64px)"' if not facts else ''}><div class="container story n{len(story)}">{''.join(f'<div class="reveal"><h2>{k}</h2><p>{v}</p></div>' for k,v in story)}</div></section>''' if story else ''
-    gallery_html=f'<section style="padding-top:0"><div class="container"><div class="gallery">{figs}</div></div></section>' if figs else ''
-    quote=f'<section class="bg-grey"><div class="container quote reveal"><blockquote>{r["quote"]}</blockquote><cite>{r["quoteAuthor"]}</cite></div></section>' if r['quote'] else ''
+    client = cb('client') if r.get('placeholder') else r['title']
+    sector = cb('sector') if r.get('placeholder') else SECTOR.get(s) or cb('sector')
+    typ = vis(r.get('type'),'type (for example AV or fibre install)')
+    loc = vis(r.get('location'),'location')
+    size = SIZE.get(s) or cb('size')
+    facts=''.join(f'<div{c}><dt>{k}</dt><dd>{v}</dd></div>' for k,v,c in [
+        ('Location',loc,' class="loc"'),
+        ('Client',client,''),
+        ('Sector',sector,''),
+        ('Type',typ,''),
+        ('Size',size,''),
+    ])+svc_fact(s)
+    if r.get('placeholder'):
+        project_html=f'<section id="the-project"><div class="container reveal"><h2>The project</h2><p>{cb("high-level project description")}</p></div></section>'
+        badge='<p class="proj-badge">Placeholder project — [CB to supply]</p>'
+        summary=cb('short project introduction')
+        title_show=f'{r["title"]} — {cb("project title")}'
+    else:
+        paras=[vis(r.get('summary'),'high-level project description')]
+        for f,lab in [('challenge','the brief'),('solution','what we delivered'),('result','the result')]:
+            if (r.get(f) or '').strip():
+                paras.append(vis(r[f],lab))
+        project_html=f'<section id="the-project"><div class="container reveal"><h2>The project</h2>{"".join(f"<p>{p}</p>" for p in paras)}</div></section>'
+        badge=''
+        summary=vis(r.get('summary'),'short project introduction')
+        title_show=r['title']
+    gallery_html=f'<section class="gallery-wrap" style="padding-top:0"><div class="gallery gallery-fw">{figs}</div></section>' if figs else ''
     t,d=SEO[s]
-    URL[f'project-{s}']=purl(s); pages[f'project-{s}']=head(t,d,f'assets/projects/{s}/hero.jpg',path=purl(s),ld=[crumbs(('Projects','/projects/'),(r['title'],purl(s)))])+header('/projects/').replace('href="/projects/">','href="/projects/" aria-current="page">',1)+f'''
+    URL[f'project-{s}']=purl(s); pages[f'project-{s}']=head(t,d,f'assets/projects/{img}/hero.jpg',path=purl(s),ld=[crumbs(('Projects','/projects/'),(r['title'],purl(s)))])+header('/projects/').replace('href="/projects/">','href="/projects/" aria-current="page">',1)+f'''
 <main>
-<section class="proj-hero">{pic(f"/assets/projects/{s}/hero.jpg",alts[0],cls="bg",high=True)}<div class="container">
-<p class="crumbs"><a href="/projects/">Projects</a> · {EYEBROW[s]}</p><h1>{r['title']}</h1>
-<p style="max-width:640px;margin-top:16px;opacity:.92">{ph(r['summary'])}</p></div></section>
-{f'<div class="container"><dl class="facts">{facts}</dl></div>' if facts else ''}
-{story_html}
+<section class="proj-hero">{pic(f"/assets/projects/{img}/hero.jpg",alts[0],cls="bg",high=True)}<div class="container">
+<p class="crumbs"><a href="/projects/">Projects</a> · {EYEBROW[s]}</p>{badge}<h1>{title_show}</h1>
+<p style="max-width:640px;margin-top:16px;opacity:.92">{summary}</p></div></section>
+<div class="container"><dl class="facts">{facts}</dl></div>
+{project_html}
 {gallery_html}
-{quote}
-<a class="nextp" href="/projects/{nxt['slug']}/">{pic(f"/assets/projects/{nxt['slug']}/card.jpg","")}<div><span>Next project</span><strong>{nxt['title']} →</strong></div></a>
+{feedback_html(s)}
+<a class="nextp" href="/projects/{nxt['slug']}/">{pic(f"/assets/projects/{nxt_img}/card.jpg","")}<div><span>Next project</span><strong>{nxt['title']} →</strong></div></a>
 <section class="cta-band"><div class="container reveal"><h2>Planning something similar?</h2><p>Talk to our team about your next workplace technology project.</p>
 <div class="ctas"><a class="btn btn-blue" href="/contact/">Discuss your project</a><a class="btn btn-outline" href="{TEL}">Call {PHONE}</a></div></div></section>
 </main><div class="lightbox" role="dialog" aria-label="Image viewer"><button aria-label="Close">×</button><img alt="" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>'''+FOOTER
+
+# ---------- ROOM BUILDER
+RB_PACKS=[
+ ('Huddle','2–4 people',['Display and camera package','Simple one-touch join','Compact table setup']),
+ ('Meeting room','6–10 people',['Wall or recessed display','Table microphone array','Room booking panel']),
+ ('Boardroom','10–16 people',['Large or ultra-wide display','Ceiling or table audio','Presentation and conferencing']),
+ ('Event / divisible','16+ people',['Event or divisible space layout','Multiple displays or overflow','Support for presentations and hybrid events']),
+]
+pages['room-builder']=head('Room Builder | Design a Meeting Room | BMT','Explore pre-made meeting room packages and speak to Business Movers Technology to fully design your space.','assets/img/services-hero.jpg',path='/room-builder/',ld=[crumbs(('Room Builder','/room-builder/'))])+header('/room-builder/')+page_hero('Room Builder','services-hero.jpg','Design a meeting room with BMT.')+f'''
+<main>
+<section class="rb-hero"><div class="container reveal">
+<span class="eyebrow">Room Builder</span>
+<h2 style="margin-top:8px">Design a meeting room</h2>
+<hr class="rule">
+<p>Choose a starting point below, then speak to BMT to fully design the room around how your team meets, presents and collaborates.</p>
+<p>{cb('introductory Room Builder copy')}</p>
+</div></section>
+<section class="bg-grey"><div class="container">
+<div class="reveal"><h2>Pre-made packages</h2>
+<p style="color:var(--muted);margin-top:8px">Example sizes and options only. Names, contents and pricing will be supplied by CB.</p></div>
+<div class="rb-packs">{''.join(f'''<article class="rb-pack reveal"><p class="size">{sz}</p><h3>{name}</h3>
+<p>{cb('package name / official title')}</p>
+<ul class="bul">{''.join(f'<li>{cb("item: "+item)}</li>' for item in items)}</ul>
+<p>{cb('guide price or inclusions')}</p></article>''' for name,sz,items in RB_PACKS)}</div>
+</div></section>
+<section class="cta-band"><div class="container reveal">
+<h2>Speak to BMT to fully design</h2>
+<p>Tell us about the room, the number of people and how you meet. We will design the space with you.</p>
+<div class="ctas"><a class="btn btn-blue" href="/contact/#contact-form">Speak to BMT to fully design</a><a class="btn btn-outline" href="{TEL}">Call {PHONE}</a></div>
+</div></section>
+</main>'''+FOOTER
 
 # ---------- CONTACT
 pages['contact']=head('Contact BMT | Book a Consultation','Talk to Business Movers Technology about your next workplace technology project. Call 020 3909 8200 or send us a message through our contact form.','assets/img/contact-hero.jpg',path='/contact/',ld=[crumbs(('Contact Us','/contact/'))])+header('/contact/')+page_hero('Contact Us','contact-hero.jpg')+f'''
 <main><section><div class="container contact-grid">
 <div class="reveal"><h2>Get in Touch</h2>
-<p>Looking for expert guidance on AV solutions and workplace technology? Our team at Business Movers Technology is here to help. Whether you need assistance with meeting room setups, digital signage or collaboration tools, we're just a phone call or email away.</p>
+<p>Looking for expert guidance on workplace technology? Send a message through the form or call us. We do not publish a business email address on this page, so it is not harvested by bots — the form reaches the same team.</p>
 <form id="contact-form" method="post" novalidate>
 <noscript><p class="form-noscript">Our enquiry form needs JavaScript to work. Please call <a class="link" href="{TEL}">{PHONE}</a>.</p></noscript>
 <div class="row"><div class="f"><label for="name">First name *</label><input id="name" name="name" required maxlength="80" placeholder="Enter your first name" autocomplete="given-name" aria-describedby="name-err"><p class="ferr" id="name-err"></p></div>
@@ -399,13 +596,29 @@ pages['contact']=head('Contact BMT | Book a Consultation','Talk to Business Move
 <button class="btn btn-blue" type="submit" disabled>Submit</button>
 <p class="form-note" id="form-note" aria-live="polite">Your message is sent securely to our team. See our <a class="link" href="/privacy-policy/">privacy policy</a>.</p>
 </form></div>
-<div class="reveal"><h2>Contact Us</h2>
-<p>At Business Movers Technology, we're here to help you find the right audio-visual and collaboration solutions for your business. Whether you have a question about our products, need expert advice on meeting room technology, or want to discuss a tailored solution, our team is ready to assist you.</p>
-<div class="enq"><div><h3>Enquiry</h3><a href="{TEL}">{PHONE}</a>{elink()}<p style="margin:10px 0 0;font-size:15px">{ADDR}</p></div>
+<div class="reveal"><h2>Contact details</h2>
+<div class="contact-meta">
+<div><h3>Sales and general enquiries</h3>
+<p><a href="{TEL}">{PHONE}</a></p>
+<p><a href="/contact/#contact-form">Send a message via the form</a></p>
+<p>{cb('enquiry hours')}</p></div>
+<div><h3>Support</h3>
+<p><a href="{TEL}">{PHONE}</a></p>
+<p>{cb('support hours and how to raise a ticket')}</p>
+<p>{cb('support email or portal — do not publish the business inbox on the page')}</p></div>
+</div>
+<div class="sla-grid" style="margin-bottom:2rem">
+<div class="sla"><h3>SLA results</h3><p class="fig">{cb('priority response')}</p><p>{cb('how this is measured')}</p></div>
+<div class="sla"><h3>Standard response</h3><p class="fig">{cb('standard response')}</p><p>{cb('how this is measured')}</p></div>
+<div class="sla"><h3>Address</h3><p>1st Floor, 1 Bastwick Street<br>London, EC1V 3NU</p></div>
+</div>
+<div class="enq"><div><h3>Visit us</h3><p style="margin:0;font-size:15px">{ADDR}</p></div>
 <div><h3>Follow Us</h3>{SOCIAL}</div></div>
 <div class="map"><iframe title="Map: 1 Bastwick Street, London EC1V 3NU" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=1%20Bastwick%20Street%2C%20London%20EC1V%203NU&amp;z=16&amp;output=embed"></iframe></div>
 <p style="margin-top:12px;font-size:14px"><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=1+Bastwick+Street+London+EC1V+3NU" target="_blank" rel="noopener">Open in Google Maps →</a></p>
-</div></div></section></main>'''+FOOTER
+</div></div></section>
+{POTM}
+</main>'''+FOOTER
 
 # ---------- LEGAL
 BANNER=''
