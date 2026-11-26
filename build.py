@@ -1,7 +1,7 @@
 # Static site generator for the BMT coded preview. Run: python3 build.py
 import csv, re, html, os, glob, json, hashlib, subprocess, datetime, shutil
 from PIL import Image
-V='chris2'  # cache-bust tag for style.css / site.js (preview redesign)
+V='chris3'  # cache-bust tag for style.css / site.js (preview redesign)
 PHONE='020 3909 8200'; TEL='tel:+442039098200'; EMAIL='email@businessmovers.tech'
 # Email is never written into the HTML (anti-scraping): pages carry an encoded data-k (reverse(base64(reverse(address)))) that site.js
 # turns into a mailto link on load. Without JS the link reads 'email us via the contact form' and points at /contact/.
@@ -130,7 +130,7 @@ FOOTER=f'''<footer class="site-footer"><div class="container">
 </div></footer>
 <div class="sticky-cta"><a class="btn btn-blue" href="/contact/">Book a Consultation</a><a class="btn btn-navy" href="{TEL}">Call us</a></div>
 <div class="ask-human" id="ask-human">
-<button type="button" class="ask-human-btn" aria-expanded="false" aria-controls="ask-human-panel">Talk to a human</button>
+<button type="button" class="ask-human-btn" aria-expanded="false" aria-controls="ask-human-panel" aria-label="Talk to a human"><span>Talk to a human</span></button>
 <div class="ask-human-panel" id="ask-human-panel" hidden role="dialog" aria-label="Talk to a human">
 <p>Want to speak to someone in the team? Send a message or call us — no chat account needed.</p>
 <a class="btn btn-blue" href="/contact/#contact-form">Send a message</a>

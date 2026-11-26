@@ -547,6 +547,16 @@ form [aria-invalid=true]:focus{outline-color:#B42318}
 .carousel{overflow:hidden;max-width:100%}
 main{overflow-x:hidden}
 
+/* Mobile chat launcher: icon-only so it does not cover hero CTAs */
+@media(max-width:37.5em){
+  .hero.hero-slider .container{padding-bottom:calc(6rem + var(--sab,0px))}
+  .ask-human-btn{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;justify-content:center}
+  .ask-human-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .ask-human-btn::before{content:"";width:20px;height:20px;background:currentColor;display:block;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+}
+
 /* iOS Safari (preview): safe-area for notch/home indicator, 44px tap targets,
    and a no-JS / inner-page header fallback so the white logo never sits on white. */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
