@@ -355,7 +355,6 @@ textarea{min-height:8.125rem;resize:vertical}
 .skip{position:absolute;left:-624.9375rem;top:0.5rem;z-index:200;background:#fff;color:var(--navy);padding:0.5rem 0.75rem;border-radius:4px}.skip:focus{left:0.5rem}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .menu li.mcontact a:not(.btn){text-transform:none;letter-spacing:.02em;border:0;padding:0.25rem 0}
-/* Project gallery: photos coming soon (intentional empty state) */
 /* ===== Neutral palette (the site's only theme): overrides the base rules above. Palette: restrained, mostly neutral. Navy stays only on header-on-scroll, mobile menu and footer;
    bright blue only on primary buttons, text links and focus rings. (Header rules above are untouched.) ===== */
 :root{--ink:#111827;--text:#111827;--muted:#4B5563;--grey:#F5F6F8;--line:#E5E7EB;--line-2:#D1D5DB}
@@ -539,8 +538,7 @@ form [aria-invalid=true]:focus{outline-color:#B42318}
   .menu a{letter-spacing:.05em;font-size:0.8125rem}
 }
 
-/* Overflow safety for long CB placeholders, logo marquee and nested SLA grids */
-.cb-ph{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+/* Overflow safety for logo marquee and nested SLA grids */
 .sla .fig{overflow-wrap:anywhere;word-break:break-word;font-size:clamp(1.25rem,3.2vw,3rem)}
 .contact-grid .sla-grid{grid-template-columns:1fr}
 @media(max-width:60em){.sla-grid{grid-template-columns:1fr}}
@@ -588,8 +586,6 @@ html{scroll-padding-top:calc(var(--hh) + var(--sat,0px) + 0.5rem)}
 body{background:#fff}
 h1,h2,.hero-slogan{letter-spacing:-.04em}
 h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700;line-height:1.08}
-.cb-ph{display:inline;font-style:normal;font-weight:600;color:#7A4A00;background:#F8E6B8;padding:0.05em 0.35em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.cb-note{display:block;margin-top:0.5rem;font-size:0.875rem;color:#7A4A00}
 
 /* Site-wide lighter image overlays: photos stay clearly visible, type stays readable */
 .hero-bg::after{background:linear-gradient(180deg,rgba(12,14,18,.10) 0%,rgba(12,14,18,.20) 50%,rgba(12,14,18,.38) 100%)}
@@ -603,7 +599,6 @@ h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700;line-height:1.08}
 .proj-hero h1,.proj-hero p,.proj-hero .crumbs,
 .pcard .cap,.slide .cap,
 .nextp div{text-shadow:0 1px 2px rgba(0,0,0,.5),0 2px 16px rgba(0,0,0,.35)}
-.hero .cb-note{text-shadow:none}
 
 /* Hero slider */
 .hero.hero-slider{text-align:left}
@@ -682,9 +677,6 @@ h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700;line-height:1.08}
 .potm .eyebrow{color:#9FBAFF}
 @media(max-width:53.75em){.potm-grid{grid-template-columns:1fr}}
 
-/* Projects index: placeholder cards */
-.pcard.is-ph{outline:2px dashed #C4A044;outline-offset:-2px}
-.pcard .ph-badge,.proj-badge{display:inline-block;background:#F8E6B8;color:#7A4A00;font-size:0.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:0.25rem 0.5rem;border-radius:3px;margin-bottom:0.5rem}
 .pgrid{margin-top:1.5rem}
 
 /* Full-width project gallery */
@@ -717,7 +709,6 @@ h2{font-size:clamp(2rem,4.2vw,3.25rem);font-weight:700;line-height:1.08}
 .contact-meta h3{margin-bottom:0.5rem}
 
 /* About rewrite */
-.about-placeholder{max-width:42rem;font-size:1.125rem}
 .ask-human-inline{margin-top:2rem;padding:1.5rem;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
 /* iOS Safari (preview): safe-area for notch/home indicator, 44px tap targets,
    and a no-JS / inner-page header fallback so the white logo never sits on white. */
