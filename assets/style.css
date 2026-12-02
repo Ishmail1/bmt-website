@@ -731,3 +731,9 @@ body:not(:has(.hero)) .site-header::before,
 .site-footer a,.site-footer .cookie-settings{display:inline-flex;align-items:center;min-height:44px}
 .socials a{width:44px;height:44px}
 .facts a.svc-link{min-height:44px}
+
+/* Home hero slogan: editorial two-line break so “end to end” never orphans.
+   Higher specificity than earlier .hero h1 rules (uppercase, up to 9.25rem). */
+.hero h1.hero-slogan{font-size:clamp(2.75rem,1.2rem + 4.2vw,5.75rem);font-weight:700;line-height:.96;letter-spacing:-.045em;text-transform:none;text-wrap:balance;max-width:none;color:#fff}
+.hero h1.hero-slogan .hero-line{display:block;text-wrap:balance}
+.hero h1.hero-slogan .hero-end{display:block;white-space:nowrap}

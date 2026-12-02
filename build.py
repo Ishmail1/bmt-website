@@ -1,7 +1,7 @@
 # Static site generator for the BMT coded preview. Run: python3 build.py
 import csv, re, html, os, glob, json, hashlib, subprocess, datetime, shutil
 from PIL import Image
-V='chris6'  # cache-bust tag for style.css / site.js (preview redesign)
+V='chris7'  # cache-bust tag for style.css / site.js (preview redesign)
 PHONE='020 3909 8200'; TEL='tel:+442039098200'; EMAIL='email@businessmovers.tech'
 # Email is never written into the HTML (anti-scraping): pages carry an encoded data-k (reverse(base64(reverse(address)))) that site.js
 # turns into a mailto link on load. Without JS the link reads 'email us via the contact form' and points at /contact/.
@@ -271,7 +271,7 @@ pages['index']=head('Business Movers Technology | Workplace Tech London','Fibre,
 <div class="hero-slides">{hero_slides}</div>
 <div class="container">
 <p class="hero-kicker">Business Movers Technology</p>
-<h1 class="hero-slogan">Workplace technology, end to end</h1>
+<h1 class="hero-slogan"><span class="hero-line">Workplace technology,</span> <span class="hero-end">end&nbsp;to&nbsp;end</span></h1>
 <p class="hero-lead">Fibre, IT support, audio visual and acoustics for London workplaces. We design, install and support technology that keeps your business moving.</p>
 <div class="ctas"><a class="btn btn-blue" href="/contact/">Book a Consultation</a><a class="btn btn-outline" href="/projects/">View Our Projects</a></div></div>
 <div class="hero-dots" role="group" aria-label="Hero photographs">{hero_dots}</div>
