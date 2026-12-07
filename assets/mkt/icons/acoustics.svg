@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Acoustic treatment">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="22" y="28" width="28" height="72" rx="6" fill="#5B8CFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="50" y="40" width="28" height="60" rx="6" fill="#C5F27A" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="78" y="22" width="28" height="78" rx="6" fill="#F3C15B" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36 48v16M64 56v16M92 40v16" stroke="#1A2340" stroke-width="3" stroke-linecap="round"/>
+
+</svg>

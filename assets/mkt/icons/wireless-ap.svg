@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Wireless access point">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="48" y="70" width="32" height="22" rx="6" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="64" cy="56" r="8" fill="#5B8CFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 52c10-16 30-16 40 0M32 42c16-26 48-26 64 0" fill="none" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 92h12" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+
+</svg>

@@ -63,27 +63,27 @@ WORK_ROWS = [
 ]
 
 SERVICES_FRONT = [
-    ("it-support","IT Support &amp; Managed Services","/assets/mkt/icons/it-support.png",
+    ("it-support","IT Support &amp; Managed Services","/assets/mkt/icons/it-support.svg",
      "From a laptop that won't connect to Wi-Fi or email that suddenly stops working, to new starters needing their devices and accounts set up, we handle the everyday IT problems that slow businesses down. We can also look after your technology on an ongoing basis, keeping devices, users and systems supported as your business changes."),
-    ("microsoft-teams-and-zoom-meeting-rooms","Microsoft Teams and Zoom Meeting Rooms","/assets/mkt/icons/meeting-rooms.png",
+    ("microsoft-teams-and-zoom-meeting-rooms","Microsoft Teams and Zoom Meeting Rooms","/assets/mkt/icons/meeting-rooms.svg",
      "When people can't hear each other, cameras don't cover the room properly or joining a call takes five different steps, meetings become harder than they need to be. We bring together screens, cameras, microphones, speakers and room controls to create meeting spaces that are simple to walk into and use."),
-    ("enterprise-internet-connectivity","Enterprise Internet Connectivity","/assets/mkt/icons/connectivity.png",
+    ("enterprise-internet-connectivity","Enterprise Internet Connectivity","/assets/mkt/icons/connectivity.svg",
      "Slow internet, unreliable connections and insufficient bandwidth can affect everything from cloud applications to video meetings. We help provide business-grade connectivity designed around the number of people, devices and technology your workplace needs to support."),
-    ("audio-visual-solutions","Audio Visual Solutions","/assets/mkt/icons/av-solutions.png",
+    ("audio-visual-solutions","Audio Visual Solutions","/assets/mkt/icons/av-solutions.svg",
      "Whether it's presenting on a screen, getting clear sound throughout a room or making different AV equipment work together properly, we design technology around what the space actually needs to do. That can include displays, speakers, microphones, presentation technology and integrated AV systems."),
 ]
 SERVICES_MORE = [
-    ("cctv-access-control","CCTV &amp; Access Control","/assets/mkt/icons/cctv.png",
+    ("cctv-access-control","CCTV &amp; Access Control","/assets/mkt/icons/cctv.svg",
      "From monitoring entrances and important areas to controlling who can enter different parts of the workplace, we help businesses manage physical security through technology. Solutions can include CCTV cameras, access readers and entry-control systems designed around the building."),
-    ("digital-signage","Digital Signage","/assets/mkt/icons/digital-signage.png",
+    ("digital-signage","Digital Signage","/assets/mkt/icons/digital-signage.svg",
      "Reception screens, internal announcements, company information and branded content can all be managed through digital displays. We help businesses put the right screens in the right places and create a signage setup that's straightforward to manage."),
-    ("structured-cabling-network-infrastructure","Structured Cabling &amp; Network Infrastructure","/assets/mkt/icons/cabling.png",
+    ("structured-cabling-network-infrastructure","Structured Cabling &amp; Network Infrastructure","/assets/mkt/icons/cabling.svg",
      "Behind Wi-Fi, meeting rooms, computers and other connected workplace technology is the infrastructure that connects everything together. We help create the network foundation needed for devices and systems to communicate reliably throughout the workplace."),
-    ("room-booking-workplace-technology","Room Booking &amp; Workplace Technology","/assets/mkt/icons/room-booking.png",
+    ("room-booking-workplace-technology","Room Booking &amp; Workplace Technology","/assets/mkt/icons/room-booking.svg",
      "When people don't know which rooms are available, where they're supposed to work or whether a space has the technology they need, even simple office tasks become frustrating. Room-booking and workplace systems make it easier to find, reserve and use shared spaces."),
-    ("wifi-design-heatmapping","Wi-Fi Design &amp; Heatmapping","/assets/mkt/icons/wifi-design.png",
+    ("wifi-design-heatmapping","Wi-Fi Design &amp; Heatmapping","/assets/mkt/icons/wifi-design.svg",
      "Wi-Fi can be excellent in one part of an office and frustratingly poor a few metres away. We use Wi-Fi design and heatmapping to understand coverage, capacity and potential problem areas, helping create reliable connectivity around where people actually work."),
-    ("acoustic-solutions-sound-management","Acoustic Solutions &amp; Sound Management","/assets/mkt/icons/acoustics.png",
+    ("acoustic-solutions-sound-management","Acoustic Solutions &amp; Sound Management","/assets/mkt/icons/acoustics.svg",
      "Echo, background noise and poor speech clarity can make meeting rooms and collaborative spaces difficult to use, even when the technology itself is working perfectly. We help manage how sound behaves within the space so conversations, calls and presentations are easier to hear."),
 ]
 
@@ -104,7 +104,7 @@ def build(g):
         "faqs": "/faqs/",
     })
 
-    def head(title, desc, og="assets/img/about-photo.jpg", path="", ld=()):
+    def head(title, desc, og="assets/img/about-photo.jpg", path="", ld=(), body_class=""):
         url = f"{SITE}{path}"
         try:
             ow, oh = g["dims"]("/" + og)
@@ -128,7 +128,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/img/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v={V}">
-{jsonld(ld)}</head><body>"""
+{jsonld(ld)}</head><body{f' class="{body_class}"' if body_class else ""}>"""
 
     CONSENT = """<div class="cc" id="cc" role="region" aria-label="Cookie consent"><p>We use analytics cookies to understand how visitors find and use our site. No advertising cookies.</p>
 <div class="cc-b"><button type="button" class="cc-btn" data-cc="granted">Accept</button><button type="button" class="cc-btn" data-cc="denied">Reject</button><a class="cc-l" href="/privacy-policy/#cookies">Privacy policy</a></div></div>"""
@@ -144,9 +144,10 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <header class="site-header">
 <nav class="nav" aria-label="Main">
 <a class="brand" href="/" aria-label="Business Movers Technology home">{pic("/assets/mkt/logo-dark.png","Business Movers Technology","(max-width:960px) 140px, 180px",lazy=False,widths=(360,520,800))}</a>
-<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-<ul class="menu" id="menu">{''.join(items)}<li class="cta"><a class="btn btn-dark" href="/contact/">Talk to BMT <span aria-hidden="true">&rarr;</span></a></li>
+<ul class="menu" id="menu">{''.join(items)}
 <li class="mcontact"><a href="{TEL}">{PHONE}</a><a href="/contact/#contact-form">Send a message</a></li></ul>
+<a class="btn btn-dark header-cta" href="/contact/">Talk to BMT <span class="cta-arrow" aria-hidden="true">&rarr;</span></a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 </nav></header>"""
 
     def assistant_float():
@@ -199,6 +200,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 </div>
 </div></footer>
 {assistant_float()}
+<script src="/assets/room-builder.js?v={V}"></script>
 <script src="/assets/site.js?v={V}"></script></body></html>"""
 
     def page_head(title, sub=""):
@@ -208,7 +210,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
     def svc_item(sid, title, img, body):
         return (
             f'<article class="svc" id="{sid}">'
-            f'{pic(img, "", "58px", widths=(200,400))}'
+            f'<img src="{img}" alt="" width="64" height="64">'
             f'<div><h2>{title}</h2><p>{body}</p>'
             f'<a class="text-link" href="/projects/">View related projects <span aria-hidden="true">&rarr;</span></a>'
             f'</div></article>'
@@ -252,7 +254,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
     pages["index"] = head(
         "Business Movers Technology | Workplace technology. Brought together.",
         "Moving, expanding or upgrading? One partner for the technology your workplace depends on.",
-        "assets/img/about-photo.jpg", "/", [WEBSITE]
+        "assets/img/about-photo.jpg", "/", [WEBSITE], body_class="has-hero-assist"
     ) + header("/") + f"""
 <main id="main">
 <section class="hero-c" aria-label="Introduction">
@@ -368,21 +370,41 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <main id="main" class="rb-page">
 {page_head("From empty room to ready for work.")}
 <div class="container">
+<p class="rb-tagline">You tell us what the room needs to do. We work out the technology.</p>
 <div class="rb-layout">
 <div class="rb-canvas-wrap">
-{pic("/assets/mkt/rb/canvas.jpg","Interactive boardroom canvas showing an isometric meeting room with displays, camera, microphones and network rack","(max-width:900px) 92vw, 60vw",high=True,widths=(900,1400,1800))}
+<div id="rb-stage" class="rb-stage">
+<div class="rb-svg-host"></div>
+<p class="rb-live-cap" aria-live="polite"></p>
+<ol class="rb-steps">
+<li><button type="button" class="rb-step is-on" data-step="0"><span class="n">01</span>Empty room</button></li>
+<li><button type="button" class="rb-step" data-step="1"><span class="n">02</span>Cabling</button></li>
+<li><button type="button" class="rb-step" data-step="2"><span class="n">03</span>Connectivity</button></li>
+<li><button type="button" class="rb-step" data-step="3"><span class="n">04</span>Screens &amp; camera</button></li>
+</ol>
+<div class="rb-canvas-nav">
+<button type="button" class="btn btn-ghost-light" id="rb-back">Back</button>
+<button type="button" class="btn btn-blue" id="rb-next">Next</button>
+</div>
+</div>
 </div>
 <aside class="rb-panel" id="room-builder">
 <h2>Choose your tech</h2>
-<p class="hint">Pick it here and it appears in the room.</p>
+<p data-rb-blurb>Set the size and how many people sit here.</p>
+<p class="eyebrow">Tune the room</p>
+<div class="slider"><label>Room size <span data-out="size">Meeting room</span></label>
+<input type="range" name="rb-size" min="0" max="2" value="1" aria-label="Room size"></div>
+<div class="slider"><label>Seats <span data-out="seats">8</span></label>
+<input type="range" name="rb-seats" min="4" max="14" step="2" value="8" aria-label="Number of seats"></div>
 <p class="eyebrow">Category</p>
-<div class="cats" role="tablist">
-<button type="button" class="is-on" data-cat="Displays">Displays</button>
-<button type="button" data-cat="Audio">Audio</button>
-<button type="button" data-cat="Cameras">Cameras</button>
-<button type="button" data-cat="Networking">Networking</button>
-<button type="button" data-cat="Smart hubs">Smart hubs</button>
+<div class="cats">
+<button type="button" class="is-on" data-cat-key="displays" aria-pressed="true">Displays</button>
+<button type="button" class="is-on" data-cat-key="audio" aria-pressed="true">Audio</button>
+<button type="button" class="is-on" data-cat-key="cameras" aria-pressed="true">Cameras</button>
+<button type="button" class="is-on" data-cat-key="networking" aria-pressed="true">Networking</button>
+<button type="button" data-cat-key="hubs" aria-pressed="false">Smart hubs</button>
 </div>
+<div data-when="3">
 <p class="eyebrow">In this room</p>
 <div class="toggles">
 <label class="toggle"><input type="checkbox" name="add-camera" checked> Add camera</label>
@@ -390,13 +412,16 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <label class="toggle"><input type="checkbox" name="ceiling-audio" checked> Ceiling audio</label>
 <label class="toggle"><input type="checkbox" name="booking-panel"> Booking panel</label>
 </div>
-<p class="eyebrow">Tune it</p>
 <div class="slider"><label>Screen size <span data-out="screen">2 &times; 75&quot;</span></label>
 <input type="range" name="screen" min="0" max="3" value="2" aria-label="Screen size"></div>
 <div class="slider"><label>Mic range <span data-out="mic">6 m</span></label>
 <input type="range" name="mic" min="0" max="3" value="2" aria-label="Mic range"></div>
+</div>
+<div data-when="2">
+<p class="eyebrow">Coverage</p>
 <div class="slider"><label>Wi-Fi coverage <span data-out="wifi">Whole room</span></label>
 <input type="range" name="wifi" min="0" max="2" value="2" aria-label="Wi-Fi coverage"></div>
+</div>
 <p class="eyebrow">Your setup</p>
 <div class="setup" id="rb-setup"></div>
 <div class="rb-actions">
@@ -409,7 +434,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <div class="rb-lower">
 <div>
 <h2>You tell us what the room needs to do. We work out the technology.</h2>
-<p style="margin:1rem 0"><a class="text-link" href="/projects/">See our projects <span aria-hidden="true">&rarr;</span></a></p>
+<p><a class="text-link" href="/projects/">See our projects <span aria-hidden="true">&rarr;</span></a></p>
 </div>
 <div class="assist-card">
 <div class="assist-h">BMT Assistant <span class="dot" aria-hidden="true"></span> <span class="online">Online</span></div>
@@ -447,7 +472,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
     ) + header("/packages/") + f"""
 <main id="main">
 {page_head("Room Packages","You tell us what the room needs to do. We work out the technology.")}
-<div class="container section" style="padding-top:0">
+<div class="container section section-flush">
 <div class="pkg-grid">{pkg_html}</div>
 <div class="cta-card" style="margin-top:2.5rem">
 <div><h2>Not sure what your rooms need?</h2></div>
@@ -469,7 +494,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
     ) + header("/services/") + f"""
 <main id="main">
 {page_head("What We Do","We bring together the technologies that modern businesses need.")}
-<div class="container section" style="padding-top:0">
+<div class="container section section-flush">
 <div class="svc-list">{front}</div>
 <div class="see-all">
 <button type="button" class="see-all-label" data-open-more aria-expanded="false" aria-controls="more-services">See all we do <span aria-hidden="true">&darr;</span></button>
@@ -486,53 +511,53 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
             link = '<span class="text-link" style="color:var(--muted)">See this in a BMT project <span aria-hidden="true">&rarr;</span></span> <span class="tbd-tag">TBD Project to confirm</span>'
         else:
             link = ""
-        return f'<article class="svc">{pic(img,"","58px",widths=(200,400))}<div><h3>{title}</h3><p>{body}</p>{link}</div></article>'
+        return f'<article class="svc"><img src="{img}" alt="" width="64" height="64"><div><h3>{title}</h3><p>{body}</p>{link}</div></article>'
 
     tech_av = [
-        tech_item("/assets/mkt/icons/vc-camera.png","Video Conferencing Camera",
+        tech_item("/assets/mkt/icons/vc-camera.svg","Video Conferencing Camera",
             "The camera that shows the people in the room to everyone joining remotely. The best ones follow whoever is speaking and adjust the shot automatically, so remote colleagues always see the right person without anyone touching a remote.",
             "Menzies Aviation","/projects/menzies-aviation/"),
-        tech_item("/assets/mkt/icons/room-mics.png","Room Microphones",
+        tech_item("/assets/mkt/icons/room-mics.svg","Room Microphones",
             "The microphones that pick up everyone's voice in the room, not just the people sitting closest to the screen. Good room audio means nobody has to lean in or raise their voice to be heard on a call.",
             "VR Capital","/projects/vr-capital/"),
-        tech_item("/assets/mkt/icons/display-screens.png","Display Screens",
+        tech_item("/assets/mkt/icons/display-screens.svg","Display Screens",
             "The screens on the wall that show the call, a presentation or both. In a well-designed room, people can see the content clearly from every seat.",
             "Menzies Aviation","/projects/menzies-aviation/"),
-        tech_item("/assets/mkt/icons/touchscreen.png","Interactive Touchscreen",
+        tech_item("/assets/mkt/icons/touchscreen.svg","Interactive Touchscreen",
             "A display you can write on, sketch on and share, so the people in the room and the people joining remotely can work on the same thing at the same time.",
             "Preston Turnbull","/projects/preston-turnbull/"),
-        tech_item("/assets/mkt/icons/digital-signage.png","Digital Signage",
+        tech_item("/assets/mkt/icons/digital-signage.svg","Digital Signage",
             "Screens used to share information around a workplace: visitor welcome, wayfinding, company news or room status, managed from a single place.",
             "VR Capital","/projects/vr-capital/"),
-        tech_item("/assets/mkt/icons/acoustic-treatment.png","Acoustic Treatment",
+        tech_item("/assets/mkt/icons/acoustic-treatment.svg","Acoustic Treatment",
             "Materials and treatments that stop a room from echoing, so speech stays clear for the people in the room and the people on the call.",
             tbd=True),
     ]
     tech_it = [
-        tech_item("/assets/mkt/icons/wireless-ap.png","Wireless Access Point",
+        tech_item("/assets/mkt/icons/wireless-ap.svg","Wireless Access Point",
             "One of the devices that provides Wi-Fi around your workplace. Where these are positioned matters, particularly in larger or more complicated spaces where people need reliable connectivity as they move around.",
             tbd=True),
-        tech_item("/assets/mkt/icons/wifi-heatmap.png","Wi-Fi Heatmapping",
+        tech_item("/assets/mkt/icons/wifi-heatmap.svg","Wi-Fi Heatmapping",
             "A survey that maps how strong the Wi-Fi signal is in every part of the office. It shows exactly where coverage drops off, so access points can be placed where people actually work instead of wherever is easiest to fit them.",
             tbd=True),
-        tech_item("/assets/mkt/icons/cabling.png","Structured Cabling",
+        tech_item("/assets/mkt/icons/cabling.svg","Structured Cabling",
             "The hidden network of cables that connects rooms, desks, access points and equipment together. It is the foundation the rest of the technology sits on.",
             tbd=True),
-        tech_item("/assets/mkt/icons/it-support.png","Managed IT Support",
+        tech_item("/assets/mkt/icons/it-support.svg","Managed IT Support",
             "Ongoing help that keeps laptops, accounts and systems working day to day, and steps in quickly when something goes wrong.",
             tbd=True),
-        tech_item("/assets/mkt/icons/cctv.png","CCTV &amp; Access Control",
+        tech_item("/assets/mkt/icons/cctv.svg","CCTV &amp; Access Control",
             "Cameras that keep an eye on important areas, and entry systems that control who can go where in the building. Together they help a business protect its people, its space and its technology.",
             tbd=True),
     ]
     tech_ms = [
-        tech_item("/assets/mkt/icons/teams-zoom.png","Microsoft Teams &amp; Zoom Rooms",
+        tech_item("/assets/mkt/icons/teams-zoom.svg","Microsoft Teams &amp; Zoom Rooms",
             "A meeting room set up to run Microsoft Teams or Zoom on its own dedicated equipment. People walk in, join with a tap and the meeting starts, without anyone plugging in a laptop or hunting for the right cable.",
             "Preston Turnbull","/projects/preston-turnbull/"),
-        tech_item("/assets/mkt/icons/video-bar.png","Video Bar",
+        tech_item("/assets/mkt/icons/video-bar.svg","Video Bar",
             "A single slim unit that combines the camera, microphones and speakers, usually mounted just below the screen. It's the simplest way to turn a small or medium meeting room into a room ready for video calls.",
             "Menzies Aviation","/projects/menzies-aviation/"),
-        tech_item("/assets/mkt/icons/booking-panel.png","Room Booking Panel",
+        tech_item("/assets/mkt/icons/booking-panel.svg","Room Booking Panel",
             "A small screen outside each meeting room showing whether it's free and when it's next booked. People can see at a glance which rooms are available, so nobody walks into a meeting that's already in progress.",
             "Menzies Aviation","/projects/menzies-aviation/"),
     ]
@@ -541,10 +566,10 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "The technology behind every BMT room, in plain English.",
         "assets/img/about-photo.jpg","/technology-explained/",
         [crumbs(("Technology Explained","/technology-explained/"))]
-    ) + header("") + f"""
+    ) + header("/technology-explained/") + f"""
 <main id="main">
 {page_head("Technology Explained","The technology behind every BMT room, in plain English.")}
-<div class="container section" style="padding-top:0">
+<div class="container section section-flush">
 <div class="group-banner"><span class="gnum">01</span><h2 style="display:inline">AV</h2><p>The screens, cameras and sound that make meetings and presentations work.</p></div>
 <div class="svc-list">{''.join(tech_av)}</div>
 <div class="group-banner"><span class="gnum">02</span><h2 style="display:inline">IT &amp; Connectivity</h2><p>The network, Wi-Fi and support that keep everything else running.</p></div>
@@ -565,7 +590,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "Why Choose BMT","Why organisations across London work with Business Movers Technology.",
         "assets/mkt/why/sneaker.png","/why-choose-bmt/",
         [crumbs(("Why Choose BMT","/why-choose-bmt/"))]
-    ) + header("") + f"""
+    ) + header("/why-choose-bmt/") + f"""
 <main id="main">
 {page_head("Why Choose BMT")}
 <div class="container">
@@ -746,10 +771,10 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "30+ years. Each. Experience isn't something we've added to the story. It's what BMT was built on.",
         "assets/img/about-photo.jpg","/people/",
         [crumbs(("About Us","/about-us/"),("People Behind BMT","/people/"))]
-    ) + header("") + f"""
+    ) + header("/people/") + f"""
 <main id="main">
 {page_head("30+ years. Each.","Experience isn't something we've added to the story. It's what BMT was built on.")}
-<div class="container section" style="padding-top:0">
+<div class="container section section-flush">
 <div class="people-grid">
 <article class="person reveal">
 <div class="avatar">CH<p class="tbd-photo">Photo TBD</p></div>
@@ -775,7 +800,7 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "The Yealink MeetingBar A40, Product of the Month for December 2026, installed by BMT at Menzies Aviation, Heathrow.",
         "assets/mkt/potm-a40.jpg","/product-of-the-month/",
         [crumbs(("Product of the Month","/product-of-the-month/"))]
-    ) + header("") + f"""
+    ) + header("/product-of-the-month/") + f"""
 <main id="main">
 <div class="container proj">
 <a class="back-link" href="/">&larr; Back to home</a>
@@ -858,10 +883,10 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "FAQs | Business Movers Technology",
         "Answers to common questions about working with BMT, plus quick fixes for meeting rooms, Wi-Fi and displays.",
         path="/faqs/", ld=[crumbs(("FAQs","/faqs/"))]
-    ) + header("") + f"""
+    ) + header("/faqs/") + f"""
 <main id="main">
 {page_head("FAQs")}
-<div class="container section" style="padding-top:0">
+<div class="container section section-flush">
 <div class="faq-list">{''.join(faq_html)}</div>
 <div class="faq-foot">
 <h2>Still stuck? Talk to a human.</h2>
@@ -911,10 +936,10 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "Privacy Policy | Business Movers Technology",
         "How Business Movers Technology collects, uses and protects your personal data, and how to exercise your rights under UK data protection law.",
         path="/privacy-policy/", ld=[crumbs(("Privacy Policy","/privacy-policy/"))]
-    ) + header("") + f"""
+    ) + header("/privacy-policy/") + f"""
 <main id="main">
 {page_head("Privacy Policy")}
-<div class="container section" style="padding-top:0"><div class="legal">
+<div class="container section section-flush"><div class="legal">
 <h2>Who we are</h2><p>This website is operated by Business Movers Technology ("BMT", "we", "us").</p>
 <ul><li>Trading address: {ADDR}.</li><li>We are the data controller for the personal data described in this policy.</li></ul>
 <h2>What we collect</h2><ul><li><strong>Enquiries:</strong> details you give us through our contact form, by email or by phone, such as your name, email address, phone number, company and message.</li><li><strong>Website usage:</strong> technical data such as IP address and browser type, which our website host and the third-party services described under Cookies below process when you visit.</li><li><strong>Analytics:</strong> if you accept analytics cookies, Google Analytics collects information about how you use our website, such as the pages you view, how you arrived, your approximate location, and your device and browser. See Cookies below.</li></ul>
@@ -937,10 +962,10 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
         "Accessibility Statement | Business Movers Technology",
         "Our commitment to making the Business Movers Technology website accessible to everyone, and how to contact us if you have difficulty.",
         path="/accessibility-statement/", ld=[crumbs(("Accessibility Statement","/accessibility-statement/"))]
-    ) + header("") + f"""
+    ) + header("/accessibility-statement/") + f"""
 <main id="main">
 {page_head("Accessibility Statement")}
-<div class="container section" style="padding-top:0"><div class="legal">
+<div class="container section section-flush"><div class="legal">
 <p>Business Movers Technology is committed to making this website accessible to as many people as possible, including people who use assistive technologies.</p>
 <h2>Conformance</h2><p>We aim to conform to the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA.</p>
 <h2>What we have done</h2><ul><li>A logical heading structure and skip link so content can be reached by keyboard and screen reader.</li><li>Text that can be resized and a layout that adapts to different screen sizes.</li><li>Visible focus styles, and form fields with associated labels and error messages.</li><li>Alternative text on informative images. Decorative images are hidden from assistive technology.</li></ul>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Interactive touchscreen">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="28" y="18" width="72" height="92" rx="12" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="36" y="30" width="56" height="60" rx="4" fill="#1B4ED8"/>
+  <path d="M70 70l14 18" stroke="#F3C15B" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="84" cy="92" r="5" fill="#F3C15B" stroke="#1A2340" stroke-width="3"/>
+
+</svg>

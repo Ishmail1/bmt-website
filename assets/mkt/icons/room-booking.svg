@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Room booking">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="28" y="28" width="72" height="76" rx="10" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="28" y="28" width="72" height="22" rx="10" fill="#1B4ED8" stroke="#1A2340" stroke-width="4"/>
+  <path d="M28 46h72" stroke="#1A2340" stroke-width="4"/>
+  <text x="64" y="44" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#fff">BOOKED</text>
+  <rect x="40" y="58" width="16" height="14" rx="2" fill="#E8EEFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="72" y="58" width="16" height="14" rx="2" fill="#C5F27A" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="40" y="80" width="16" height="14" rx="2" fill="#C5F27A" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="72" y="80" width="16" height="14" rx="2" fill="#E8EEFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+
+</svg>

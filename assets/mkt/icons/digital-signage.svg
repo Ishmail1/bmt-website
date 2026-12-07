@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Digital signage">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="24" y="22" width="80" height="70" rx="8" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="32" y="30" width="64" height="46" rx="3" fill="#1B4ED8"/>
+  <text x="64" y="54" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">BMT</text>
+  <path d="M52 92v10M76 92v10M44 102h40" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+
+</svg>

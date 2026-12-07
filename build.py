@@ -1,7 +1,7 @@
 # Static site generator for the BMT coded preview. Run: python3 build.py
 import csv, re, html, os, glob, json, hashlib, subprocess, datetime, shutil
 from PIL import Image
-V='mkt2'  # cache-bust tag for style.css / site.js (marketing showcase preview)
+V='mkt3'  # cache-bust tag for style.css / site.js (audit and room-builder rebuild)
 PHONE='020 3909 8200'; TEL='tel:+442039098200'; EMAIL='email@businessmovers.tech'
 # Email is never written into the HTML (anti-scraping): pages carry an encoded data-k (reverse(base64(reverse(address)))) that site.js
 # turns into a mailto link on load. Without JS the link reads 'email us via the contact form' and points at /contact/.

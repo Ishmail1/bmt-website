@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Wi-Fi design">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="22" y="30" width="84" height="64" rx="8" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36 78c16-28 40-28 56 0" fill="#5B8CFF" opacity=".35" stroke="none"/>
+  <path d="M48 78c8-16 24-16 32 0" fill="#1B4ED8" opacity=".45" stroke="none"/>
+  <circle cx="64" cy="80" r="5" fill="#F3C15B" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 94h40" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+
+</svg>

@@ -10,7 +10,7 @@
   function setMenu(o){document.body.classList.toggle('open',o);b.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';h.classList.toggle('solid',o||!hasHero||window.scrollY>40);}
   b&&b.addEventListener('click',function(){setMenu(!document.body.classList.contains('open'))});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){setMenu(false);closeLb();}});
-  document.querySelectorAll('.menu a').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
+  document.querySelectorAll('.menu a, .header-cta').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
   var els=document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08,rootMargin:'0px 0px -40px 0px'});els.forEach(function(e){io.observe(e)});}else els.forEach(function(e){e.classList.add('in')});
   document.querySelectorAll('.carousel').forEach(function(c){
@@ -292,70 +292,6 @@
       fpanel.hidden=!open;
       fbtn.setAttribute('aria-expanded', open?'true':'false');
     });
-  }
-  // Room builder
-  var panel=document.getElementById('room-builder');
-  if(panel){
-    var SCREEN=['55"','65"','2 × 75"','2 × 86"'];
-    var MIC=['3 m','4.5 m','6 m','8 m'];
-    var WIFI=['Desk zone','Meeting zone','Whole room'];
-    var history=[];
-    function snapshot(){ return JSON.stringify(values()); }
-    function values(){
-      var v={cats:[],toggles:{},sliders:{}};
-      panel.querySelectorAll('.cats button').forEach(function(b){ if(b.classList.contains('is-on')) v.cats.push(b.getAttribute('data-cat')); });
-      panel.querySelectorAll('.toggles input').forEach(function(i){ v.toggles[i.name]=i.checked; });
-      panel.querySelectorAll('.slider input').forEach(function(i){ v.sliders[i.name]=i.value; });
-      return v;
-    }
-    function apply(v,push){
-      if(push) history.push(snapshot());
-      if(v.cats){ panel.querySelectorAll('.cats button').forEach(function(b){ b.classList.toggle('is-on', v.cats.indexOf(b.getAttribute('data-cat'))>=0); }); }
-      if(v.toggles){ Object.keys(v.toggles).forEach(function(k){ var el=panel.querySelector('input[name="'+k+'"]'); if(el) el.checked=v.toggles[k]; }); }
-      if(v.sliders){ Object.keys(v.sliders).forEach(function(k){ var el=panel.querySelector('input[name="'+k+'"]'); if(el) el.value=v.sliders[k]; }); }
-      render();
-    }
-    function render(){
-      var s=parseInt(panel.querySelector('input[name="screen"]').value,10);
-      var m=parseInt(panel.querySelector('input[name="mic"]').value,10);
-      var w=parseInt(panel.querySelector('input[name="wifi"]').value,10);
-      panel.querySelector('[data-out="screen"]').textContent=SCREEN[s];
-      panel.querySelector('[data-out="mic"]').textContent=MIC[m];
-      panel.querySelector('[data-out="wifi"]').textContent=WIFI[w];
-      var chips=[];
-      chips.push(SCREEN[s]+' displays');
-      if(panel.querySelector('input[name="add-camera"]').checked) chips.push('4K camera');
-      chips.push('Video bar');
-      if(panel.querySelector('input[name="ceiling-audio"]').checked) chips.push('Ceiling mic');
-      chips.push('Wi-Fi access point');
-      if(panel.querySelector('input[name="mount-displays"]').checked) chips.push('Network rack');
-      if(panel.querySelector('input[name="booking-panel"]').checked) chips.push('Booking panel');
-      chips.push('Floor box');
-      var box=document.getElementById('rb-setup');
-      box.innerHTML=chips.map(function(c){return '<span class="chip">'+c+'</span>';}).join('');
-      var q=document.getElementById('rb-quote');
-      if(q){
-        var msg='Room Builder quote request. Setup: '+chips.join(', ')+'. Screen: '+SCREEN[s]+'. Mic range: '+MIC[m]+'. Wi-Fi: '+WIFI[w]+'.';
-        q.href='/contact/?setup='+encodeURIComponent(msg)+'#contact-form';
-      }
-    }
-    panel.querySelectorAll('.cats button').forEach(function(b){
-      b.addEventListener('click',function(){ history.push(snapshot()); panel.querySelectorAll('.cats button').forEach(function(x){x.classList.remove('is-on')}); b.classList.add('is-on'); render(); });
-    });
-    panel.querySelectorAll('.toggles input, .slider input').forEach(function(el){
-      el.addEventListener('input',function(){ history.push(snapshot()); render(); });
-    });
-    var reset=panel.querySelector('[data-rb="reset"]');
-    reset&&reset.addEventListener('click',function(){
-      history.push(snapshot());
-      apply({cats:['Displays'],toggles:{'add-camera':true,'mount-displays':true,'ceiling-audio':true,'booking-panel':false},sliders:{screen:'2',mic:'2',wifi:'2'}}, false);
-    });
-    var undo=panel.querySelector('[data-rb="undo"]');
-    undo&&undo.addEventListener('click',function(){
-      if(!history.length) return;
-      apply(JSON.parse(history.pop()), false);
-    });
-    render();
   }
   // Prefill contact message from query string
   var form=document.getElementById('contact-form');

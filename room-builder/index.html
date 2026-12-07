@@ -15,34 +15,55 @@ addEventListener("load",function(){var s=document.createElement("script");s.asyn
 <meta name="theme-color" content="#F3F5FA">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/img/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/style.css?v=mkt2">
+<link rel="stylesheet" href="/assets/style.css?v=mkt3">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://www.businessmoverstechnology.com/#organization","name":"Business Movers Technology","alternateName":"BMT","url":"https://www.businessmoverstechnology.com/","logo":{"@type":"ImageObject","url":"https://www.businessmoverstechnology.com/assets/img/icon-512.png","width":512,"height":512},"image":"https://www.businessmoverstechnology.com/assets/img/home-hero.jpg","description":"Workplace technology partner. Connectivity, IT, audio visual and meeting spaces for businesses across London.","telephone":"+44 20 3909 8200","address":{"@type":"PostalAddress","streetAddress":"1st Floor, 1 Bastwick Street","addressLocality":"London","postalCode":"EC1V 3NU","addressCountry":"GB"},"areaServed":{"@type":"City","name":"London"},"sameAs":["https://www.instagram.com/businessmovers.tech/","https://www.youtube.com/@Businessmoverstechnology","https://www.linkedin.com/company/business-movers-technology"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.businessmoverstechnology.com/"},{"@type":"ListItem","position":2,"name":"Room Builder","item":"https://www.businessmoverstechnology.com/room-builder/"}]}]}</script></head><body><a href="#main" class="skip">Skip to content</a><div class="cc" id="cc" role="region" aria-label="Cookie consent"><p>We use analytics cookies to understand how visitors find and use our site. No advertising cookies.</p>
 <div class="cc-b"><button type="button" class="cc-btn" data-cc="granted">Accept</button><button type="button" class="cc-btn" data-cc="denied">Reject</button><a class="cc-l" href="/privacy-policy/#cookies">Privacy policy</a></div></div>
 <header class="site-header">
 <nav class="nav" aria-label="Main">
 <a class="brand" href="/" aria-label="Business Movers Technology home"><picture><source type="image/webp" srcset="/assets/w/mkt/logo-dark-360.webp 360w, /assets/w/mkt/logo-dark-442.webp 442w" sizes="(max-width:960px) 140px, 180px"><img src="/assets/mkt/logo-dark.png" alt="Business Movers Technology" width="442" height="92"></picture></a>
-<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-<ul class="menu" id="menu"><li><a href="/">Home</a></li><li><a href="/room-builder/" aria-current="page">Room Builder <span class="nav-new">New</span></a></li><li><a href="/packages/">Packages</a></li><li><a href="/services/">Services</a></li><li><a href="/projects/">Projects</a></li><li><a href="/about-us/">About</a></li><li><a href="/contact/">Contact</a></li><li class="cta"><a class="btn btn-dark" href="/contact/">Talk to BMT <span aria-hidden="true">&rarr;</span></a></li>
+<ul class="menu" id="menu"><li><a href="/">Home</a></li><li><a href="/room-builder/" aria-current="page">Room Builder <span class="nav-new">New</span></a></li><li><a href="/packages/">Packages</a></li><li><a href="/services/">Services</a></li><li><a href="/projects/">Projects</a></li><li><a href="/about-us/">About</a></li><li><a href="/contact/">Contact</a></li>
 <li class="mcontact"><a href="tel:+442039098200">020 3909 8200</a><a href="/contact/#contact-form">Send a message</a></li></ul>
+<a class="btn btn-dark header-cta" href="/contact/">Talk to BMT <span class="cta-arrow" aria-hidden="true">&rarr;</span></a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 </nav></header>
 <main id="main" class="rb-page">
 <header class="page-head"><div class="container"><h1>From empty room to ready for work.</h1></div></header>
 <div class="container">
+<p class="rb-tagline">You tell us what the room needs to do. We work out the technology.</p>
 <div class="rb-layout">
 <div class="rb-canvas-wrap">
-<picture><source type="image/webp" srcset="/assets/w/mkt/rb/canvas-900.webp 900w, /assets/w/mkt/rb/canvas-1400.webp 1400w, /assets/w/mkt/rb/canvas-1518.webp 1518w" sizes="(max-width:900px) 92vw, 60vw"><img src="/assets/mkt/rb/canvas.jpg" alt="Interactive boardroom canvas showing an isometric meeting room with displays, camera, microphones and network rack" width="1518" height="1260" fetchpriority="high"></picture>
+<div id="rb-stage" class="rb-stage">
+<div class="rb-svg-host"></div>
+<p class="rb-live-cap" aria-live="polite"></p>
+<ol class="rb-steps">
+<li><button type="button" class="rb-step is-on" data-step="0"><span class="n">01</span>Empty room</button></li>
+<li><button type="button" class="rb-step" data-step="1"><span class="n">02</span>Cabling</button></li>
+<li><button type="button" class="rb-step" data-step="2"><span class="n">03</span>Connectivity</button></li>
+<li><button type="button" class="rb-step" data-step="3"><span class="n">04</span>Screens &amp; camera</button></li>
+</ol>
+<div class="rb-canvas-nav">
+<button type="button" class="btn btn-ghost-light" id="rb-back">Back</button>
+<button type="button" class="btn btn-blue" id="rb-next">Next</button>
+</div>
+</div>
 </div>
 <aside class="rb-panel" id="room-builder">
 <h2>Choose your tech</h2>
-<p class="hint">Pick it here and it appears in the room.</p>
+<p data-rb-blurb>Set the size and how many people sit here.</p>
+<p class="eyebrow">Tune the room</p>
+<div class="slider"><label>Room size <span data-out="size">Meeting room</span></label>
+<input type="range" name="rb-size" min="0" max="2" value="1" aria-label="Room size"></div>
+<div class="slider"><label>Seats <span data-out="seats">8</span></label>
+<input type="range" name="rb-seats" min="4" max="14" step="2" value="8" aria-label="Number of seats"></div>
 <p class="eyebrow">Category</p>
-<div class="cats" role="tablist">
-<button type="button" class="is-on" data-cat="Displays">Displays</button>
-<button type="button" data-cat="Audio">Audio</button>
-<button type="button" data-cat="Cameras">Cameras</button>
-<button type="button" data-cat="Networking">Networking</button>
-<button type="button" data-cat="Smart hubs">Smart hubs</button>
+<div class="cats">
+<button type="button" class="is-on" data-cat-key="displays" aria-pressed="true">Displays</button>
+<button type="button" class="is-on" data-cat-key="audio" aria-pressed="true">Audio</button>
+<button type="button" class="is-on" data-cat-key="cameras" aria-pressed="true">Cameras</button>
+<button type="button" class="is-on" data-cat-key="networking" aria-pressed="true">Networking</button>
+<button type="button" data-cat-key="hubs" aria-pressed="false">Smart hubs</button>
 </div>
+<div data-when="3">
 <p class="eyebrow">In this room</p>
 <div class="toggles">
 <label class="toggle"><input type="checkbox" name="add-camera" checked> Add camera</label>
@@ -50,13 +71,16 @@ addEventListener("load",function(){var s=document.createElement("script");s.asyn
 <label class="toggle"><input type="checkbox" name="ceiling-audio" checked> Ceiling audio</label>
 <label class="toggle"><input type="checkbox" name="booking-panel"> Booking panel</label>
 </div>
-<p class="eyebrow">Tune it</p>
 <div class="slider"><label>Screen size <span data-out="screen">2 &times; 75&quot;</span></label>
 <input type="range" name="screen" min="0" max="3" value="2" aria-label="Screen size"></div>
 <div class="slider"><label>Mic range <span data-out="mic">6 m</span></label>
 <input type="range" name="mic" min="0" max="3" value="2" aria-label="Mic range"></div>
+</div>
+<div data-when="2">
+<p class="eyebrow">Coverage</p>
 <div class="slider"><label>Wi-Fi coverage <span data-out="wifi">Whole room</span></label>
 <input type="range" name="wifi" min="0" max="2" value="2" aria-label="Wi-Fi coverage"></div>
+</div>
 <p class="eyebrow">Your setup</p>
 <div class="setup" id="rb-setup"></div>
 <div class="rb-actions">
@@ -69,7 +93,7 @@ addEventListener("load",function(){var s=document.createElement("script");s.asyn
 <div class="rb-lower">
 <div>
 <h2>You tell us what the room needs to do. We work out the technology.</h2>
-<p style="margin:1rem 0"><a class="text-link" href="/projects/">See our projects <span aria-hidden="true">&rarr;</span></a></p>
+<p><a class="text-link" href="/projects/">See our projects <span aria-hidden="true">&rarr;</span></a></p>
 </div>
 <div class="assist-card">
 <div class="assist-h">BMT Assistant <span class="dot" aria-hidden="true"></span> <span class="online">Online</span></div>
@@ -132,4 +156,5 @@ addEventListener("load",function(){var s=document.createElement("script");s.asyn
 </div>
 <button type="button" class="float-btn" aria-expanded="false" aria-controls="assist-panel" aria-label="Open BMT Assistant"><img src="/assets/mkt/assistant-robot.png" width="60" height="60" alt=""></button>
 </div>
-<script src="/assets/site.js?v=mkt2"></script></body></html>
+<script src="/assets/room-builder.js?v=mkt3"></script>
+<script src="/assets/site.js?v=mkt3"></script></body></html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Room microphone">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="50" y="22" width="28" height="44" rx="14" fill="#5B8CFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42 50c0 14 10 24 22 24s22-10 22-24" fill="none" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M64 74v16M50 90h28" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="64" cy="40" r="6" fill="#fff"/>
+
+</svg>

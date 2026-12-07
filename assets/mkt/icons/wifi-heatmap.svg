@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Wi-Fi heatmap">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="18" y="26" width="92" height="76" rx="10" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="50" cy="64" r="28" fill="#FF8A5B" opacity=".55"/>
+  <circle cx="50" cy="64" r="16" fill="#F3C15B" opacity=".8"/>
+  <circle cx="50" cy="64" r="7" fill="#C5F27A"/>
+  <circle cx="86" cy="52" r="16" fill="#5B8CFF" opacity=".4"/>
+  <circle cx="86" cy="52" r="7" fill="#1B4ED8"/>
+
+</svg>

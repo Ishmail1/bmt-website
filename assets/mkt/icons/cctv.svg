@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CCTV and access control">
+  <rect width="128" height="128" rx="28" fill="#EEF2FA"/>
+  
+  <rect x="22" y="40" width="54" height="28" rx="8" fill="#5B8CFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="58" cy="54" r="8" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="58" cy="54" r="3.5" fill="#1A2340"/>
+  <path d="M22 52H14M36 68v16M24 84h24" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="78" y="30" width="30" height="44" rx="6" fill="#fff" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="93" cy="48" r="7" fill="#E8EEFF" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M88 64h10M86 72h14" stroke="#1A2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+
+</svg>
