@@ -100,8 +100,10 @@ body.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 @media(max-width:1040px){
   .burger{display:flex}
   .header-cta{margin-left:auto}
-  .menu{display:none;position:fixed;inset:calc(var(--hh) + var(--safe-t)) 0 0 0;background:#fff;flex-direction:column;align-items:stretch;padding:var(--space-5) var(--gutter) calc(var(--space-6) + var(--safe-b));gap:var(--space-1);overflow:auto;z-index:70}
+  .menu{display:none;position:fixed;top:calc(var(--hh) + var(--safe-t));left:0;right:0;bottom:0;width:100%;height:calc(100vh - var(--hh) - var(--safe-t));height:calc(100dvh - var(--hh) - var(--safe-t));max-height:calc(100dvh - var(--hh) - var(--safe-t));background:#fff;flex-direction:column;align-items:stretch;padding:var(--space-5) calc(var(--gutter) + var(--safe-r)) calc(var(--space-6) + var(--safe-b)) calc(var(--gutter) + var(--safe-l));gap:var(--space-1);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:70}
   body.open .menu{display:flex}
+  body.open .site-header{position:fixed;top:0;left:0;right:0;width:100%;z-index:80}
+  html.open,body.open{overflow:hidden;overscroll-behavior:none}
   .menu>li>a{font-size:1.05rem;padding:.7rem .4rem;border-bottom:1px solid var(--line)}
   .mcontact{display:flex;flex-direction:column;gap:.25rem;padding:.75rem 0}
   .mcontact a{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:650}
