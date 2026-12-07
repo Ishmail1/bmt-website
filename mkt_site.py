@@ -375,7 +375,9 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <div class="rb-canvas-wrap">
 <div id="rb-stage" class="rb-stage">
 <div class="rb-svg-host"></div>
-<p class="rb-live-cap" aria-live="polite"></p>
+<p class="rb-live-cap sr-only" aria-live="polite"></p>
+<p class="rb-status" aria-live="polite">An empty room, ready to plan.</p>
+<div class="rb-step-track" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Room Builder progress"><span class="rb-step-fill"></span></div>
 <ol class="rb-steps">
 <li><button type="button" class="rb-step is-on" data-step="0"><span class="n">01</span>Empty room</button></li>
 <li><button type="button" class="rb-step" data-step="1"><span class="n">02</span>Cabling</button></li>
@@ -391,9 +393,13 @@ addEventListener("load",function(){{var s=document.createElement("script");s.asy
 <aside class="rb-panel" id="room-builder">
 <h2>Choose your tech</h2>
 <p data-rb-blurb>Set the size and how many people sit here.</p>
-<p class="eyebrow">Tune the room</p>
-<div class="slider"><label>Room size <span data-out="size">Meeting room</span></label>
-<input type="range" name="rb-size" min="0" max="2" value="1" aria-label="Room size"></div>
+<p class="eyebrow">Room size</p>
+<div class="rb-seg" role="radiogroup" aria-label="Room size">
+<button type="button" role="radio" data-size="0" aria-checked="false">Huddle</button>
+<button type="button" role="radio" data-size="1" class="is-on" aria-checked="true">Meeting room</button>
+<button type="button" role="radio" data-size="2" aria-checked="false">Boardroom</button>
+</div>
+<p class="eyebrow">Seats</p>
 <div class="slider"><label>Seats <span data-out="seats">8</span></label>
 <input type="range" name="rb-seats" min="4" max="14" step="2" value="8" aria-label="Number of seats"></div>
 <p class="eyebrow">Category</p>

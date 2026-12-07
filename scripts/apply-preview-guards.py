@@ -74,7 +74,7 @@ CSS_PATH_RE = re.compile(
     r"""(?P<prefix>url\(\s*["']?)(?P<path>/(?!/))""",
     re.IGNORECASE,
 )
-ASSET_VER_RE = re.compile(r"(\?v=)(?:live9|chris1|chris2|chris3|chris4|chris5|chris6|chris7|mkt1|mkt2|mkt3)\b")
+ASSET_VER_RE = re.compile(r"(\?v=)(?:live9|chris1|chris2|chris3|chris4|chris5|chris6|chris7|mkt1|mkt2|mkt3|mkt4)\b")
 
 
 def should_skip(path: Path, source_root: Path) -> bool:
@@ -161,7 +161,7 @@ def rewrite_html(html: str, origin: str, base: str) -> str:
     html = hide_cookie_banner(html)
     html = prefix_html_paths(html, base)
     # Bust caches so preview CSS/JS changes show immediately on GitHub Pages.
-    html = ASSET_VER_RE.sub(r"\1preview-mkt3", html)
+    html = ASSET_VER_RE.sub(r"\1preview-mkt4", html)
     return html
 
 
