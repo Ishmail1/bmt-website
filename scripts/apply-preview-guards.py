@@ -74,7 +74,7 @@ CSS_PATH_RE = re.compile(
     r"""(?P<prefix>url\(\s*["']?)(?P<path>/(?!/))""",
     re.IGNORECASE,
 )
-ASSET_VER_RE = re.compile(r"(\?v=)(?:live9|chris1|chris2|chris3|chris4|chris5|chris6|chris7)\b")
+ASSET_VER_RE = re.compile(r"(\?v=)(?:live9|chris1|chris2|chris3|chris4|chris5|chris6|chris7|mkt1)\b")
 
 
 def should_skip(path: Path, source_root: Path) -> bool:
@@ -84,6 +84,16 @@ def should_skip(path: Path, source_root: Path) -> bool:
     if path.suffix in SKIP_SUFFIXES:
         return True
     return False
+
+
+
+def hide_cookie_banner(html: str) -> str:
+    """Preview has no analytics (GA stripped). Hide the banner that would still claim them."""
+    if "preview-hide-cc" not in html:
+        html = html.replace("</head>", '<style id="preview-hide-cc">#cc,.cc{display:none!important}</style></head>', 1)
+    html = html.replace(" cc-ask", "")
+    html = html.replace("cc-ask", "cc-off")
+    return html
 
 
 def insert_robots_meta(html: str) -> str:
@@ -148,9 +158,10 @@ def rewrite_html(html: str, origin: str, base: str) -> str:
         html = html.replace(live, origin)
     html = strip_ga(html)
     html = insert_robots_meta(html)
+    html = hide_cookie_banner(html)
     html = prefix_html_paths(html, base)
     # Bust caches so preview CSS/JS changes show immediately on GitHub Pages.
-    html = ASSET_VER_RE.sub(r"\1preview-chris7", html)
+    html = ASSET_VER_RE.sub(r"\1preview-mkt1", html)
     return html
 
 
