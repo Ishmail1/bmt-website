@@ -28,6 +28,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hh) + .5rem)}
+html,body{overflow-x:clip;max-width:100%}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:1rem;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img,svg{max-width:100%;height:auto;display:block}
 picture{display:contents}picture>source{display:none}
@@ -162,7 +163,8 @@ body.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
 /* POTM home */
 .potm-home{padding:0 0 3rem}
-.potm-card{background:#fff;border-radius:1.4rem;padding:1.25rem;box-shadow:var(--shadow);display:grid;gap:1.25rem;align-items:center}
+.potm-card{background:#fff;border-radius:1.4rem;padding:1.25rem;box-shadow:var(--shadow);display:grid;gap:1.25rem;align-items:center;min-width:0;overflow:hidden}
+.potm-card > *{min-width:0;max-width:100%}
 @media(min-width:860px){.potm-card{grid-template-columns:1.05fr 1fr;padding:1.5rem 1.75rem}}
 .potm-visual{background:#E8EEF8;border-radius:1.1rem;padding:1.2rem 1rem 1.4rem;position:relative;display:flex;flex-direction:column;align-items:center}
 .potm-visual .tag{align-self:flex-start;background:#fff;color:var(--blue);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .6rem;border-radius:999px}
